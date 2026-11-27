@@ -1,0 +1,147 @@
+# Zero lab: Ragnarok Zero Global equipment that rAthena lacks or defines with
+# kRO Renewal values. Stats and effects follow the Zero Global client's item
+# descriptions (System/iteminfo_enUS.lub, itemInfo_data.lub); weights are in
+# tenths. Clock Tower Manager Headphones leave out their Tower Keeper Card
+# combo. Mirrored into db/import/ by tools/zero-lab/zerolab.py.
+
+Header:
+  Type: ITEM_DB
+  Version: 3
+
+Body:
+  - Id: 19358
+    AegisName: Zero_Black_Witch_Hat
+    Name: Black Witch Hat
+    Type: Armor
+    Weight: 700
+    Defense: 10
+    Slots: 1
+    Locations:
+      Head_Top: true
+    ArmorLevel: 1
+    EquipLevelMin: 60
+    Refineable: true
+    View: 1006
+    Script: |
+      .@r = getrefine();
+      bonus bMatkRate,.@r/2;
+      if (.@r >= 7) {
+         bonus bMaxHP,50;
+         bonus bMaxSP,100;
+      }
+      if (.@r >= 9)
+         bonus bVariableCastrate,-5;
+  - Id: 19333
+    AegisName: Zero_Clock_Tower_Headphones
+    Name: Clock Tower Manager Headphones
+    Type: Armor
+    Weight: 100
+    Defense: 10
+    Locations:
+      Head_Mid: true
+    ArmorLevel: 1
+    EquipLevelMin: 60
+    View: 1266
+    Script: |
+      bonus bMatk,20;
+  - Id: 26140
+    Weight: 400
+    Attack: 50
+    MagicAttack: 125
+    Slots: 1
+    Jobs:
+      Acolyte: true
+      Mage: true
+      Monk: true
+      Priest: true
+      Sage: true
+      Wizard: true
+    WeaponLevel: 3
+    EquipLevelMin: 60
+    Script: |
+      .@r = getrefine();
+      bonus2 bMagicAddRace,RC_Formless,5;
+      bonus3 bAutoSpellWhenHit,"WZ_QUAGMIRE",1,10;
+      if (.@r >= 7)
+         bonus bVariableCastrate,-10;
+      if (.@r >= 9)
+         bonus2 bMagicAddRace,RC_Formless,10;
+  - Id: 450586
+    AegisName: Zero_Nordium_Plate
+    Name: Nordium Plate
+    Type: Armor
+    Weight: 1500
+    Defense: 25
+    Slots: 1
+    Locations:
+      Armor: true
+    ArmorLevel: 1
+    EquipLevelMin: 50
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bMaxHP,250;
+      bonus2 bSubDefEle,Ele_Earth,5;
+      bonus2 bMagicSubDefEle,Ele_Earth,5;
+      if (.@r >= 7)
+         bonus bMaxHP,150;
+      if (.@r >= 9) {
+         bonus bMaxHP,250;
+         bonus2 bSubDefEle,Ele_Earth,5;
+         bonus2 bMagicSubDefEle,Ele_Earth,5;
+      }
+  - Id: 470466
+    AegisName: Zero_Hill_Patrol_Boots
+    Name: Hill Patrol Boots
+    Type: Armor
+    Weight: 500
+    Defense: 10
+    Slots: 1
+    Locations:
+      Shoes: true
+    ArmorLevel: 1
+    EquipLevelMin: 50
+    Refineable: true
+    Script: |
+      bonus bMaxHP,200;
+      bonus bMaxSP,75;
+      bonus bAspdRate,5;
+      if (getrefine() >= 7) {
+         bonus bFlee,15;
+         bonus bHit,10;
+      }
+  - Id: 28569
+    AegisName: Zero_Shimmering_Opal_Earring
+    Name: Shimmering Opal Earrings
+    Type: Armor
+    Weight: 500
+    Defense: 3
+    Slots: 1
+    Locations:
+      Right_Accessory: true
+    ArmorLevel: 1
+    EquipLevelMin: 50
+    Refineable: true
+    Script: |
+      .@r = getrefine();
+      bonus bInt,2;
+      bonus bVit,2;
+      if (.@r >= 7) {
+         bonus bInt,2;
+         bonus bVit,2;
+      }
+      if (.@r >= 9)
+         bonus bVariableCastrate,-2*(BaseLevel/25);
+  - Id: 460070
+    AegisName: Zero_Silver_Guard
+    Name: Silver Guard
+    Type: Armor
+    Weight: 300
+    Defense: 60
+    Slots: 1
+    Locations:
+      Left_Hand: true
+    ArmorLevel: 1
+    EquipLevelMin: 22
+    Refineable: true
+    View: 1
