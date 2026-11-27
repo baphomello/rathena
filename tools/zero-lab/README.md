@@ -58,6 +58,43 @@ client whose login address is fixed at `127.0.0.1:16900` reaches this lab.
 
 Server logs go to `<runtime_dir>/logs`.
 
+## Watching the bot (Windows)
+
+The scripts in `lab/` run a visible client that logs itself in, with a hidden
+OpenKore attached through X-Kore 1. Nothing needs administrator rights: OpenKore
+injects its own `NetRedirect.dll` instead of a WinDivert redirector.
+
+They read machine paths from a `lab` object in `local.json`:
+
+| Key | Value |
+|---|---|
+| `client_source` | kRO RE Ragexe 2026-02-19 client folder, read only |
+| `zero_global_grf` | Zero Global `data.grf`; only its skill tree layout is read |
+| `forwarder_dll` | Stalkore Forwarder built with the embedded SDK and the sdkNative adapter |
+| `autologin_dll`, `autologin_example` | stalkoreAutoLogin plugin and its example `.ini` |
+| `openkore_tree` | OpenKore checkout the bots run from |
+| `perl_root` | Perl 5.12 x86 folder with `perl/bin` and `c/bin` |
+| `plugin_repo` | openkore-mvpTactician checkout |
+| `openkore_control_template` | OpenKore `config.txt` used for new control folders |
+
+| Command | Effect |
+|---|---|
+| `python tools/zero-lab/lab/chars.py` | Creates ZeroGM and ZeroWizard, the OpenKore tables and the control folders |
+| `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
+| `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
+| `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
+| `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
+| `python tools/zero-lab/lab/sql.py "<statement>"` | Runs one SQL statement |
+
+- Run them with plain `python`, not `python -I`: they import their sibling modules.
+- The client copy is muted only when the source client is.
+- The copy binds Sit/Stand to Insert and lists `zero-lab.grf` first in its own
+  `DATA.INI`, so the Mage and Wizard skill windows use the Zero layout.
+- AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
+  a lab server restart.
+- Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
+  `cmd.txt` and read `lab.log`.
+
 ## Rules
 
 - Secrets never enter git: they live in `<runtime_dir>/credentials.json` and in

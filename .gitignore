@@ -155,4 +155,4 @@ generated
 
 # Zero lab machine-specific settings
 /tools/zero-lab/local.json
-/tools/zero-lab/__pycache__/
+/tools/zero-lab/**/__pycache__/
