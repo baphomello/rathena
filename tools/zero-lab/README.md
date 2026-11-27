@@ -113,3 +113,7 @@ They read machine paths from a `lab` object in `local.json`:
   each raise already match Zero up to 99.
 - `player_skillup_limit` stays on: Wizard skills unlock after the 49 first
   class skill points are spent.
+- `db/zero/import/skill_db.yml` gives the Mage and Wizard skills Zero's cast,
+  fixed cast, after-cast delay and cooldown. `python tools/zero-lab/lab/skill_timings.py`
+  regenerates it from the Zero Global client; pass other `JT_` job names to
+  cover more trees.
