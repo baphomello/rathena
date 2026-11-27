@@ -12,10 +12,10 @@ class Sym(str):
 
 
 class Reader:
-    def __init__(self, data):
+    def __init__(self, data, encoding='cp949'):
         assert data[:5] == b'\x1bLua\x51', 'not Lua 5.1 bytecode'
         assert data[7:12] == b'\x04\x04\x04\x08\x00', data[7:12]
-        self.data, self.pos = data, 12
+        self.data, self.pos, self.encoding = data, 12, encoding
 
     def take(self, fmt):
         value = struct.unpack_from(fmt, self.data, self.pos)
@@ -26,7 +26,7 @@ class Reader:
         size = self.take('<I')
         text = self.data[self.pos:self.pos + size - 1] if size else None
         self.pos += size
-        return text.decode('cp949', 'replace') if text is not None else None
+        return text.decode(self.encoding, 'replace') if text is not None else None
 
     def function(self):
         self.string()
@@ -53,8 +53,8 @@ def number(value):
     return int(value) if isinstance(value, float) and value.is_integer() else value
 
 
-def evaluate(data):
-    code, k, _ = Reader(data).function()
+def evaluate(data, encoding='cp949'):
+    code, k, _ = Reader(data, encoding).function()
     reg, glob = {}, {}
 
     def rk(x):

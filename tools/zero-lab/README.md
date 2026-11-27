@@ -82,6 +82,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/chars.py` | Creates ZeroGM and ZeroWizard, the OpenKore tables and the control folders |
 | `python tools/zero-lab/lab/chars.py --fresh-wizard 70 70` | Offline ZeroWizard at base/job 70/70 with every stat at 1, the status and skill points of those levels, and only Basic Skill 9 and Energy Coat |
 | `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
+| `python tools/zero-lab/lab/gear.py` | Gives an offline ZeroWizard a moderate Zero equipment set, equipped, with a few affixes and a Vitata Card |
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
@@ -91,6 +92,9 @@ They read machine paths from a `lab` object in `local.json`:
 - The client copy is muted only when the source client is.
 - The copy binds Sit/Stand to Insert and lists `zero-lab.grf` first in its own
   `DATA.INI`, so the Mage and Wizard skill windows use the Zero layout.
+- The copy has its own `System` folder: its `itemInfo_true.lub` loads the lab
+  client's table and adds the gear set's Zero items, and `zero-lab.grf` carries
+  their missing icons. Subfolders stay junctions to the lab client.
 - AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
   a lab server restart.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
@@ -117,3 +121,6 @@ They read machine paths from a `lab` object in `local.json`:
   fixed cast, after-cast delay and cooldown. `python tools/zero-lab/lab/skill_timings.py`
   regenerates it from the Zero Global client; pass other `JT_` job names to
   cover more trees.
+- `db/zero/import/item_db.yml` adds Zero equipment rAthena lacks and replaces
+  the kRO Renewal Witch's Broom with the Zero one, following the Zero client's
+  descriptions.

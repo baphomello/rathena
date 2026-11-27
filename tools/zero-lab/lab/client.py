@@ -3,17 +3,25 @@
 Large files are hard links and asset folders are junctions of the lab client, so
 the copy costs no disk and the source is never modified. The copy gets the
 Stalkore Forwarder and AutoLogin, Sit/Stand on Insert, and zero-lab.grf, which
-gives the Mage and Wizard skill windows Zero Global's layout. Files that are
+gives the Mage and Wizard skill windows Zero Global's layout and the icons of
+Zero items. Its own System/iteminfo_true.lub loads the lab client's item table
+and adds the Zero items of the lab gear set; the client opens that file from
+disk with Lua's standard libraries, so dofile is available. Files that are
 already identical are skipped, so a running client does not block a refresh.
 """
 import filecmp, os, re, shutil, subprocess
-import config
+import config, gear
 from grf import Grf, build_grf
 from luadump import evaluate
 
 LINK_SUFFIXES = {".grf", ".dll", ".asi", ".m3d", ".manifest"}
 COPY_NAMES = {"DATA.INI", "tipOfTheDay.txt", "GuildTip.txt", "steam_appid.txt"}
-JUNCTIONS = ["data", "System", "SystemEN", "Skin", "AI", "BGM", "NavigationData"]
+JUNCTIONS = ["data", "SystemEN", "Skin", "AI", "BGM", "NavigationData"]
+ITEM_INFO, ITEM_INFO_KRO = "itemInfo_true.lub", "itemInfo_kro.lub"
+ICON_FOLDERS = ("data\\texture\\유저인터페이스\\item\\", "data\\texture\\유저인터페이스\\collection\\")
+# The Zero client stores these icons DES-encrypted, which grf.py does not read;
+# the lab client's generic icon stands in.
+ICON_FALLBACKS = {"파이어링": "링"}
 EMPTY_DIRS = ["Replay", "ScreenShot", "memo", "Plugins"]
 SKILL_TREE = r"data\luafiles514\lua files\skillinfoz\skilltreeview.lub"
 ZERO_TREE_JOBS = ("JT_MAGICIAN", "JT_WIZARD")
@@ -83,6 +91,81 @@ def list_first(ini_path, grf_name):
     write_if_changed(ini_path, data)
 
 
+def own_system_folder(source, target):
+    system = target / "System"
+    if system.is_junction():
+        os.rmdir(system)
+    system.mkdir(exist_ok=True)
+    for item in (source / "System").iterdir():
+        dest = system / item.name
+        if item.name.lower() == ITEM_INFO.lower():
+            if not (system / ITEM_INFO_KRO).exists():
+                os.link(item, system / ITEM_INFO_KRO)
+        elif dest.exists():
+            continue
+        elif item.is_dir():
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(dest), str(item)], check=True, capture_output=True)
+        else:
+            shutil.copy2(item, dest)
+
+
+def lua_text(value):
+    escaped = str(value).replace("\\", "\\\\").replace('"', '\\"').replace("\r", "").replace("\n", "\\n")
+    return f'"{escaped}"'
+
+
+def zero_items():
+    system = config.path("zero_global_grf").parent / "System"
+    strings = evaluate((system / "iteminfo_enUS.lub").read_bytes(), "utf-8")["tbl_string"]
+    data = evaluate((system / "itemInfo_data.lub").read_bytes(), "utf-8")["tbl_data"]
+    items = {}
+    for item_id in gear.ITEM_IDS:
+        text, numbers = strings[item_id], data[item_id]
+        items[item_id] = {
+            "unidentifiedDisplayName": text["unidentifiedDisplayName"],
+            "unidentifiedResourceName": numbers["unidentifiedResourceName"],
+            "unidentifiedDescriptionName": [text["unidentifiedDescriptionName"][k]
+                                            for k in sorted(text.get("unidentifiedDescriptionName") or {})],
+            "identifiedDisplayName": text["identifiedDisplayName"],
+            "identifiedResourceName": numbers["identifiedResourceName"],
+            "identifiedDescriptionName": [text["identifiedDescriptionName"][k]
+                                          for k in sorted(text.get("identifiedDescriptionName") or {})],
+            "slotCount": numbers.get("slotCount", 0),
+            "ClassNum": numbers.get("ClassNum", 0),
+        }
+        for key in ("identifiedResourceName", "unidentifiedResourceName"):
+            items[item_id][key] = ICON_FALLBACKS.get(items[item_id][key], items[item_id][key])
+    return items
+
+
+def item_info_wrapper(items):
+    lines = [f'dofile("System\\\\{ITEM_INFO_KRO}")']
+    for item_id, entry in sorted(items.items()):
+        fields = []
+        for key, value in entry.items():
+            if isinstance(value, list):
+                value = "{ " + ", ".join(lua_text(line) for line in value) + " }"
+            elif isinstance(value, str):
+                value = lua_text(value)
+            fields.append(f"{key} = {value}")
+        lines.append(f"tbl[{item_id}] = {{ " + ", ".join(fields) + " }")
+    return ("\r\n".join(lines) + "\r\n").encode("cp949", "replace")
+
+
+def missing_icons(source, items):
+    lab = [Grf(source / name) for name in ("openkore-lab.grf", "en.grf", "data.grf", "official_data.grf", "new.grf")
+           if (source / name).exists()]
+    zero = Grf(config.path("zero_global_grf"))
+    files = {}
+    for entry in items.values():
+        for resource in {entry["identifiedResourceName"], entry["unidentifiedResourceName"]}:
+            for folder in ICON_FOLDERS:
+                path = f"{folder}{resource}.bmp"
+                if not any(path.lower() in grf.entries for grf in lab) and path.lower() in zero.entries:
+                    files[path] = zero.read(path)
+    return files
+
+
 def bind_sit_to_insert(keys_path):
     text = keys_path.read_bytes()
     pattern = re.compile(rb'(EXE = "Sit/Stand", KEY1 = )\d+')
@@ -97,7 +180,11 @@ def main():
     install(config.path("autologin_dll"), target / "Plugins" / "autoLogin.dll")
     write_if_changed(target / "plugins.json", b'{"plugins": ["Plugins/autoLogin.dll"]}\n')
     write_if_changed(target / "Plugins" / "autoLogin.ini", autologin_ini(config.credentials()["accounts"]["wizard"]))
-    write_if_changed(target / OVERLAY, build_grf({SKILL_TREE: zero_skill_tree(source)}))
+    own_system_folder(source, target)
+    items = zero_items()
+    write_if_changed(target / "System" / ITEM_INFO, item_info_wrapper(items))
+    overlay = {SKILL_TREE: zero_skill_tree(source), **missing_icons(source, items)}
+    write_if_changed(target / OVERLAY, build_grf(overlay))
     list_first(target / "DATA.INI", OVERLAY)
     bind_sit_to_insert(target / "savedata" / "UserKeys.lua")
     print("client ready:", target)
