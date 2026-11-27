@@ -1,0 +1,84 @@
+# Zero lab: Ragnarok Zero Global memorial bosses.
+# Level, HP, DEF, MDEF, race, element and size come from rozerodb.com
+# (Ragnarok Zero Global). The Zero database does not publish the remaining
+# fields, so they are copied from the classic Renewal boss they replace
+# (GOLDEN_BUG 1086, ORK_HERO 1087). Maya keeps every classic field except HP.
+
+Header:
+  Type: MOB_DB
+  Version: 5
+
+Body:
+  - Id: 3975
+    AegisName: MD_ANCIENT_GOLDEN_BUG
+    Name: Ancient Golden Thief Bug
+    Level: 60
+    Hp: 1200000
+    BaseExp: 102060
+    JobExp: 77760
+    MvpExp: 51030
+    Attack: 952
+    Attack2: 843
+    Defense: 159
+    MagicDefense: 81
+    Str: 71
+    Agi: 77
+    Vit: 80
+    Int: 62
+    Dex: 140
+    Luk: 76
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Insect
+    Element: Fire
+    ElementLevel: 1
+    WalkSpeed: 100
+    AttackDelay: 768
+    AttackMotion: 768
+    ClientAttackMotion: 720
+    DamageMotion: 480
+    DamageTaken: 10
+    Ai: 07
+    Class: Boss
+    Modes:
+      Mvp: true
+  - Id: 3901
+    AegisName: MD_FALLEN_ORK_HERO
+    Name: Fallen Orc Hero
+    Level: 70
+    Hp: 2110562
+    BaseExp: 53460
+    JobExp: 48600
+    MvpExp: 26730
+    Attack: 662
+    Attack2: 441
+    Defense: 197
+    MagicDefense: 70
+    Str: 97
+    Agi: 82
+    Vit: 107
+    Int: 71
+    Dex: 144
+    Luk: 43
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Demihuman
+    Element: Earth
+    ElementLevel: 2
+    WalkSpeed: 150
+    AttackDelay: 1678
+    AttackMotion: 780
+    ClientAttackMotion: 660
+    DamageMotion: 648
+    DamageTaken: 10
+    Ai: 21
+    Class: Boss
+    Modes:
+      Mvp: true
+  - Id: 1147
+    AegisName: MAYA
+    Hp: 35851640

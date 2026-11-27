@@ -1,0 +1,12 @@
+# Zero lab: the kRO 2021 client has no sprites for the Zero memorial bosses,
+# so they borrow the sprite of the classic boss they are based on.
+
+Header:
+  Type: MOB_AVAIL_DB
+  Version: 1
+
+Body:
+  - Mob: MD_ANCIENT_GOLDEN_BUG
+    Sprite: GOLDEN_BUG
+  - Mob: MD_FALLEN_ORK_HERO
+    Sprite: ORK_HERO
