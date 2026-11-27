@@ -1,21 +1,10 @@
 // Zero lab: the memorial bosses use the skills of the classic boss they are based on.
 // Mirrored into db/import/ by tools/zero-lab/zerolab.py.
-3975,Ancient Golden Thief Bug@AL_TELEPORT,idle,26,1,10000,0,0,yes,self,rudeattacked,,,,,,,,
-3975,Ancient Golden Thief Bug@AL_TELEPORT,idle,26,1,5000,0,5000,yes,self,rudeattacked,,,,,,,,
-3975,Ancient Golden Thief Bug@AL_TELEPORT,walk,26,1,5000,0,5000,yes,self,rudeattacked,,,,,,,,
-3975,Ancient Golden Thief Bug@HP_ASSUMPTIO,idle,361,5,10000,0,100000,yes,self,always,0,,,,,,36,
-3975,Ancient Golden Thief Bug@HP_ASSUMPTIO,attack,361,5,10000,0,100000,yes,self,always,0,,,,,,36,
-3975,Ancient Golden Thief Bug@CR_REFLECTSHIELD,attack,252,10,10000,0,300000,yes,self,always,0,,,,,,6,
-3975,Ancient Golden Thief Bug@CR_REFLECTSHIELD,chase,252,10,10000,0,300000,yes,self,always,0,,,,,,6,
-3975,Ancient Golden Thief Bug@MC_MAMMONITE,attack,42,22,2000,0,5000,no,target,always,0,,,,,,8,
-3975,Ancient Golden Thief Bug@SM_MAGNUM,attack,7,25,2000,0,5000,no,self,always,0,,,,,,,
-3975,Ancient Golden Thief Bug@MG_FIREBALL,chase,17,43,2000,0,5000,no,target,skillused,18,,,,,,,
+// Ancient Golden Thief Bug: Divine Pride's 3975 lists only Magnum Break, Mammonite
+// and Guided Attack, each at 5%.
+3975,Ancient Golden Thief Bug@SM_MAGNUM,attack,7,25,500,0,5000,no,self,always,0,,,,,,,
+3975,Ancient Golden Thief Bug@MC_MAMMONITE,attack,42,22,500,0,5000,no,target,always,0,,,,,,8,
 3975,Ancient Golden Thief Bug@NPC_GUIDEDATTACK,attack,172,5,500,0,20000,no,target,always,0,,,,,,,
-3975,Ancient Golden Thief Bug@NPC_SUMMONSLAVE,attack,196,10,10000,700,10000,no,self,slavele,5,1608,,,,,,
-3975,Ancient Golden Thief Bug@NPC_SUMMONSLAVE,idle,196,10,10000,700,10000,no,self,slavele,5,1608,,,,,,
-3975,Ancient Golden Thief Bug@NPC_SUMMONSLAVE,idle,196,10,10000,0,0,no,self,onspawn,0,1054,,,,,,
-3975,Ancient Golden Thief Bug@TF_HIDING,attack,51,1,1000,0,5000,no,self,myhpltmaxrate,20,,,,,,19,
-3975,Ancient Golden Thief Bug@AL_HEAL,idle,28,11,10000,0,5000,yes,self,mystatuson,hiding,,,,,,,
 3901,Fallen Orc Hero@AL_DECAGI,chase,30,48,2000,0,300000,no,target,always,0,,,,,,6,
 3901,Fallen Orc Hero@AL_TELEPORT,idle,26,1,10000,0,0,yes,self,rudeattacked,,,,,,,,
 3901,Fallen Orc Hero@AL_TELEPORT,idle,26,1,5000,0,5000,yes,self,rudeattacked,,,,,,,,

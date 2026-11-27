@@ -3,6 +3,9 @@
 # (Ragnarok Zero Global). The Zero database does not publish the remaining
 # fields, so they are copied from the classic Renewal boss they replace
 # (GOLDEN_BUG 1086, ORK_HERO 1087). Maya keeps every classic field except HP.
+# Neither memorial boss copies the classic boss's 10% damage taken: Divine
+# Pride lists no damage attribute for 3975 or 3901, while it does list one
+# for Shaman's Flower (3903).
 
 Header:
   Type: MOB_DB
@@ -39,7 +42,6 @@ Body:
     AttackMotion: 768
     ClientAttackMotion: 720
     DamageMotion: 480
-    DamageTaken: 10
     Ai: 07
     Class: Boss
     Modes:
@@ -74,7 +76,6 @@ Body:
     AttackMotion: 780
     ClientAttackMotion: 660
     DamageMotion: 648
-    DamageTaken: 10
     Ai: 21
     Class: Boss
     Modes:
