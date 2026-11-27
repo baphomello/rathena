@@ -29,7 +29,8 @@ class Bot:
         pin = config.credentials()["accounts"][who].get("pin", "")
         cfg = (control / "config.txt").read_text(encoding="utf8")
         cfg = re.sub(r"(?m)^attackAuto[ \t]+\d+$", "attackAuto 0", cfg)
-        cfg += f"\nroute_randomWalk 0\nsitAuto_idle 0\nloginPinCode {pin}\n" + extra_cfg.replace(";", "\n") + "\n"
+        cfg += (f"\nroute_randomWalk 0\nsitAuto_idle 0\nstatsAddAuto 0\nskillsAddAuto 0\nloginPinCode {pin}\n"
+                + extra_cfg.replace(";", "\n") + "\n")
         (control / "config.txt").write_text(cfg, encoding="utf8")
         (control / "sys.txt").write_text("loadPlugins 1\nlocale en\n", encoding="utf8")
         (control / "mon_control.txt").write_text("".join(f"{m} -1 0 0\n" for m in LAB_BOSSES), encoding="utf8")

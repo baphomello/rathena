@@ -80,6 +80,7 @@ They read machine paths from a `lab` object in `local.json`:
 | Command | Effect |
 |---|---|
 | `python tools/zero-lab/lab/chars.py` | Creates ZeroGM and ZeroWizard, the OpenKore tables and the control folders |
+| `python tools/zero-lab/lab/chars.py --fresh-wizard 70 70` | Offline ZeroWizard at base/job 70/70 with every stat at 1, the status and skill points of those levels, and only Basic Skill 9 and Energy Coat |
 | `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
@@ -107,3 +108,8 @@ They read machine paths from a `lab` object in `local.json`:
 - `db/zero/import/skill_tree.yml` gives Mage and Wizard the Zero Global trees:
   Earth Spike in the Mage tree and the High Wizard skills in the Wizard tree.
   The skills keep their Renewal effects.
+- The Wizard reaches job level 70 with Zero's job EXP and job bonus stats
+  (`db/zero/import/job_stats.yml`). Status points per level and the cost of
+  each raise already match Zero up to 99.
+- `player_skillup_limit` stays on: Wizard skills unlock after the 49 first
+  class skill points are spent.
