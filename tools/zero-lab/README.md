@@ -27,7 +27,9 @@ Every server-side change is a commit on the `zero-lab` branch.
 | Char | 26121 |
 | Map | 25121 |
 
-All of them bind to `127.0.0.1`.
+All of them bind to `127.0.0.1`. Override any of them with a `ports` object in
+`local.json`, for example `{"login": 16900, "char": 16121, "map": 15121}` so a
+client whose login address is fixed at `127.0.0.1:16900` reaches this lab.
 
 ## Setup
 
