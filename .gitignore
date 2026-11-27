@@ -152,3 +152,6 @@ Thumbs.db
 
 # generated files
 generated
+
+# Zero lab machine-specific settings
+/tools/zero-lab/local.json
