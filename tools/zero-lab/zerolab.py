@@ -118,10 +118,14 @@ def new_credentials():
         "interserver_userid": "zl" + secrets.token_hex(4),
         "interserver_password": login_token(),
         "accounts": {
-            "gm": {"userid": "zerogm", "password": login_token(), "group_id": 99},
-            "wizard": {"userid": "zerowiz", "password": login_token(), "group_id": 0},
+            "gm": {"userid": "zerogm", "password": login_token(), "group_id": 99, "pin": new_pin()},
+            "wizard": {"userid": "zerowiz", "password": login_token(), "group_id": 0, "pin": new_pin()},
         },
     }
+
+
+def new_pin():
+    return f"{secrets.randbelow(10_000):04d}"
 
 
 def sql_text(value):
@@ -142,7 +146,7 @@ def write_conf_imports(credentials):
         "char_conf.txt": ["bind_ip: 127.0.0.1", "login_ip: 127.0.0.1", f"login_port: {PORTS['login']}",
                           "char_ip: 127.0.0.1", f"char_port: {PORTS['char']}",
                           f"userid: {credentials['interserver_userid']}", f"passwd: {credentials['interserver_password']}",
-                          "server_name: ZeroLab", "pincode_enabled: no"],
+                          "server_name: ZeroLab", "pincode_enabled: yes"],
         "map_conf.txt": ["bind_ip: 127.0.0.1", "char_ip: 127.0.0.1", f"char_port: {PORTS['char']}",
                          "map_ip: 127.0.0.1", f"map_port: {PORTS['map']}",
                          f"userid: {credentials['interserver_userid']}", f"passwd: {credentials['interserver_password']}"]
@@ -203,6 +207,18 @@ def init():
     print(f"Initialized: database {DB_NAME} on port {PORTS['db']}, accounts {', '.join(credentials['accounts'])}.")
 
 
+def apply_pins(database, credentials, credentials_file):
+    # Labs initialized before PINs were enabled get one on their next start.
+    if any("pin" not in account for account in credentials["accounts"].values()):
+        for account in credentials["accounts"].values():
+            account.setdefault("pin", new_pin())
+        credentials_file.write_text(json.dumps(credentials, indent=2), encoding="utf-8")
+    for account in credentials["accounts"].values():
+        database.run(database=DB_NAME, sql=(
+            f"UPDATE login SET pincode={sql_text(account['pin'])}, pincode_change=UNIX_TIMESTAMP() "
+            f"WHERE userid={sql_text(account['userid'])} AND pincode<>{sql_text(account['pin'])};"))
+
+
 def up():
     mariadb_bin, runtime_dir = load_local_config()
     credentials = json.loads((runtime_dir / "credentials.json").read_text(encoding="utf-8"))
@@ -212,9 +228,11 @@ def up():
     write_conf_imports(credentials)
     mirror_zero_db_imports()
     pids = {}
-    process = Database(mariadb_bin, runtime_dir, credentials["root_password"]).start()
+    database = Database(mariadb_bin, runtime_dir, credentials["root_password"])
+    process = database.start()
     if process is not None:
         pids["db"] = process.pid
+    apply_pins(database, credentials, runtime_dir / "credentials.json")
     for name in SERVERS:
         process = spawn(name, [str(REPO / f"{name}-server.exe")], runtime_dir, cwd=REPO)
         pids[name] = process.pid

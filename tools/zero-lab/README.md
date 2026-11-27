@@ -64,4 +64,6 @@ Server logs go to `<runtime_dir>/logs`.
   the git-ignored `conf/import` files.
 - Game and inter-server passwords stay at 16 characters, because the login
   packets carry them in 24-byte NUL-terminated fields.
-- The lab disables the login PIN code.
+- The login PIN is on. Each account gets a random 4-digit PIN in
+  `credentials.json`; `up` writes it to the database, so labs created before
+  PINs existed get one on their next start.
