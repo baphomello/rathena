@@ -10,3 +10,9 @@ Body:
     Sprite: GOLDEN_BUG
   - Mob: MD_FALLEN_ORK_HERO
     Sprite: ORK_HERO
+  - Mob: MD_ACTIVE_THIEF_BUG
+    Sprite: THIEF_BUG__
+  - Mob: MD_SEWER_THIEF_BUG
+    Sprite: THIEF_BUG
+  - Mob: MD_THIEF_BUG_EGG
+    Sprite: THIEF_BUG_EGG

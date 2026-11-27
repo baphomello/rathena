@@ -6,6 +6,9 @@
 # Neither memorial boss copies the classic boss's 10% damage taken: Divine
 # Pride lists no damage attribute for 3975 or 3901, while it does list one
 # for Shaman's Flower (3903).
+# The Fallen Orc Hero's attack and the memorial minions (3972-3974, 3897,
+# 3898, 3903) follow Divine Pride: Attack and Attack2 are the midpoints of its
+# ATK and MATK ranges. Eggs and flowers take 1 damage per hit.
 
 Header:
   Type: MOB_DB
@@ -54,8 +57,8 @@ Body:
     BaseExp: 53460
     JobExp: 48600
     MvpExp: 26730
-    Attack: 662
-    Attack2: 441
+    Attack: 3900
+    Attack2: 1960
     Defense: 197
     MagicDefense: 70
     Str: 97
@@ -83,3 +86,178 @@ Body:
   - Id: 1147
     AegisName: MAYA
     Hp: 35851640
+  - Id: 3972
+    AegisName: MD_ACTIVE_THIEF_BUG
+    Name: Sewer Giant Thief Bug
+    Level: 60
+    Hp: 3330
+    Attack: 234
+    Attack2: 110
+    Defense: 40
+    MagicDefense: 20
+    Str: 34
+    Agi: 74
+    Vit: 44
+    Int: 10
+    Dex: 62
+    Luk: 26
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Formless
+    Element: Dark
+    ElementLevel: 1
+    WalkSpeed: 300
+    AttackDelay: 288
+    AttackMotion: 288
+    DamageMotion: 480
+    Ai: 04
+  - Id: 3973
+    AegisName: MD_SEWER_THIEF_BUG
+    Name: Sewer Thief Bug
+    Level: 60
+    Hp: 200
+    Attack: 128
+    Attack2: 80
+    Defense: 24
+    MagicDefense: 3
+    Str: 38
+    Agi: 14
+    Vit: 20
+    Int: 0
+    Dex: 24
+    Luk: 10
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Neutral
+    ElementLevel: 3
+    WalkSpeed: 150
+    AttackDelay: 288
+    AttackMotion: 288
+    DamageMotion: 480
+    Ai: 04
+  - Id: 3974
+    AegisName: MD_THIEF_BUG_EGG
+    Name: Ancient Thief Bug Egg
+    Level: 60
+    Hp: 10
+    Attack: 70
+    Attack2: 70
+    Defense: 64
+    MagicDefense: 10
+    Str: 0
+    Agi: 0
+    Vit: 0
+    Int: 0
+    Dex: 0
+    Luk: 0
+    AttackRange: 0
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Dark
+    ElementLevel: 1
+    WalkSpeed: 1000
+    AttackDelay: 1000
+    AttackMotion: 1000
+    DamageMotion: 480
+    Ai: 06
+    Modes:
+      IgnoreMelee: true
+      IgnoreMagic: true
+      IgnoreRanged: true
+      IgnoreMisc: true
+      KnockBackImmune: true
+      TeleportBlock: true
+  - Id: 3897
+    AegisName: MD_ORC_SKELETON
+    Name: Orc Skeleton
+    Level: 60
+    Hp: 4458
+    Attack: 360
+    Attack2: 121
+    Defense: 82
+    MagicDefense: 10
+    Str: 52
+    Agi: 16
+    Vit: 24
+    Int: 5
+    Dex: 24
+    Luk: 5
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Undead
+    Element: Undead
+    ElementLevel: 1
+    WalkSpeed: 200
+    AttackDelay: 720
+    AttackMotion: 720
+    DamageMotion: 480
+    Ai: 04
+  - Id: 3898
+    AegisName: MD_ORC_ZOMBIE
+    Name: Orc Zombie
+    Level: 60
+    Hp: 4475
+    Attack: 366
+    Attack2: 122
+    Defense: 71
+    MagicDefense: 5
+    Str: 45
+    Agi: 17
+    Vit: 32
+    Int: 5
+    Dex: 57
+    Luk: 5
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Brute
+    Element: Undead
+    ElementLevel: 1
+    WalkSpeed: 400
+    AttackDelay: 1150
+    AttackMotion: 1150
+    DamageMotion: 480
+    Ai: 04
+  - Id: 3903
+    AegisName: MD_ORC_FLOWER
+    Name: Shaman's Flower
+    Level: 98
+    Hp: 5
+    Attack: 99
+    Attack2: 99
+    Defense: 160
+    MagicDefense: 99
+    Str: 1
+    Agi: 1
+    Vit: 1
+    Int: 1
+    Dex: 1
+    Luk: 1
+    AttackRange: 0
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Medium
+    Race: Plant
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 100
+    AttackDelay: 1000
+    AttackMotion: 1000
+    DamageMotion: 480
+    Ai: 06
+    Class: Boss
+    Modes:
+      IgnoreMelee: true
+      IgnoreMagic: true
+      IgnoreRanged: true
+      IgnoreMisc: true

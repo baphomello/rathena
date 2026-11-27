@@ -5,21 +5,48 @@
 //= Opens a private instance for the caller and spawns one
 //= Ragnarok Zero Global memorial boss. "practice" spawns it
 //= with 10% of its HP so test fights stay short.
+//=
+//= Memorial mechanics, run every second while the caller
+//= stays in the arena and the boss lives:
+//= - Ancient Golden Thief Bug lays Ancient Thief Bug Eggs
+//=   around itself; an egg alive at its hatch time turns
+//=   into a Sewer Thief Bug.
+//= - Fallen Orc Hero is ringed by Shaman's Flowers that come
+//=   back after being destroyed; every living flower raises
+//=   the boss's ATK, DEF and MDEF and heals it. Renewal rebuilds
+//=   a monster's ATK and MATK from its database values, so ATK
+//=   goes through SC_INCATKRATE and MATK has no lever that
+//=   would not also raise its soft MDEF.
+//= No Zero Global numbers are published for these timers and
+//= rates, so the values in OnInit are lab choices.
 //============================================================
-
 -	script	ZeroLabArenas	-1,{
 	end;
-
 OnInit:
 	bindatcmd "zarena", strnpcinfo(3) + "::OnCommand", 0, 99;
+	bindatcmd "zarenainfo", strnpcinfo(3) + "::OnInfo", 99, 99;
 	setarray .keys$, "gtb", "orc", "maya";
 	setarray .instances$, "Zero Lab: Prontera Culvert", "Zero Lab: Orc's Memory", "Zero Lab: Ant Hell";
 	setarray .maps$, "1@pump", "2@orcs", "1@face";
 	setarray .bosses, 3975, 3901, 1147;
 	setarray .bossX, 60, 44, 214;
 	setarray .bossY, 86, 72, 104;
+	// Eggs: first wave, wave interval and hatch time in seconds.
+	.eggFirst = 10;
+	.eggInterval = 20;
+	.eggsPerWave = 3;
+	.eggRadius = 4;
+	.eggHatch = 15;
+	// Flowers: offsets from the boss, respawn in seconds, buff in
+	// percent per living flower, heal in tenths of a percent of the
+	// boss's max HP per living flower every heal interval.
+	setarray .flowerDX, 5, 2, -4, -4, 2;
+	setarray .flowerDY, 0, 5, 3, -3, -5;
+	.flowerRespawn = 5;
+	.flowerBuff = 10;
+	.flowerHeal = 5;
+	.flowerHealInterval = 5;
 	end;
-
 OnCommand:
 	.@count = getarraysize(.keys$);
 	for (.@i = 0; .@i < .@count; .@i++)
@@ -30,11 +57,11 @@ OnCommand:
 		end;
 	}
 	.@practice = (.@atcmd_parameters$[1] == "practice");
-
+	deltimer strnpcinfo(3) + "::OnArenaTick";
+	callsub L_Cleanup;
 	.@previous = instance_id(IM_CHAR);
 	if (.@previous > 0)
 		instance_destroy .@previous;
-
 	.@instance = instance_create(.instances$[.@i], IM_CHAR);
 	if (.@instance <= 0) {
 		message strcharinfo(0), "Could not create the arena (error " + .@instance + ").";
@@ -44,13 +71,146 @@ OnCommand:
 		message strcharinfo(0), "Could not enter the arena.";
 		end;
 	}
-
-	monster instance_mapname(.maps$[.@i], .@instance), .bossX[.@i], .bossY[.@i], "--ja--", .bosses[.@i], 1;
+	@zarena_map$ = instance_mapname(.maps$[.@i], .@instance);
+	monster @zarena_map$, .bossX[.@i], .bossY[.@i], "--ja--", .bosses[.@i], 1;
+	@zarena_boss = $@mobid[0];
 	if (.@practice) {
 		.@hp = getmonsterinfo(.bosses[.@i], MOB_MAXHP) / 10;
-		setunitdata $@mobid[0], UMOB_MAXHP, .@hp;
-		setunitdata $@mobid[0], UMOB_HP, .@hp;
+		setunitdata @zarena_boss, UMOB_MAXHP, .@hp;
+		setunitdata @zarena_boss, UMOB_HP, .@hp;
 	}
+	@zarena_key$ = .keys$[.@i];
+	if (@zarena_key$ == "gtb")
+		@zarena_next_eggs = gettimetick(2) + .eggFirst;
+	if (@zarena_key$ == "orc")
+		callsub L_SpawnFlowers;
+	addtimer 1000, strnpcinfo(3) + "::OnArenaTick";
 	message strcharinfo(0), "Arena ready: " + getmonsterinfo(.bosses[.@i], MOB_NAME) + (.@practice ? " (practice HP)" : "") + ".";
 	end;
+
+OnInfo:
+	if (!@zarena_boss || !unitexists(@zarena_boss)) {
+		message strcharinfo(0), "No arena boss.";
+		end;
+	}
+	getunitdata @zarena_boss, .@boss;
+	.@eggs = 0;
+	for (.@k = 0; .@k < getarraysize(@zarena_eggs); .@k++)
+		.@eggs += unitexists(@zarena_eggs[.@k]);
+	message strcharinfo(0), "ARENA hp=" + .@boss[UMOB_HP] + "/" + .@boss[UMOB_MAXHP] + " atk=" + .@boss[UMOB_ATKMIN] + "-" + .@boss[UMOB_ATKMAX] + " matk=" + .@boss[UMOB_MATKMIN] + "-" + .@boss[UMOB_MATKMAX] + " def=" + .@boss[UMOB_DEF] + " mdef=" + .@boss[UMOB_MDEF] + " atkbuff=" + (@zarena_flowers_alive * .flowerBuff) + "% flowers=" + @zarena_flowers_alive + " eggs=" + .@eggs;
+	end;
+
+OnArenaTick:
+	if (!unitexists(@zarena_boss) || strcharinfo(3) != @zarena_map$) {
+		callsub L_Cleanup;
+		end;
+	}
+	if (@zarena_key$ == "gtb")
+		callsub L_Eggs, gettimetick(2);
+	else if (@zarena_key$ == "orc")
+		callsub L_Flowers, gettimetick(2);
+	addtimer 1000, strnpcinfo(3) + "::OnArenaTick";
+	end;
+
+L_Eggs:
+	.@now = getarg(0);
+	if (.@now >= @zarena_next_eggs) {
+		getunitdata @zarena_boss, .@boss;
+		for (.@n = 0; .@n < .eggsPerWave; .@n++) {
+			for (.@try = 0; .@try < 10; .@try++) {
+				.@x = .@boss[UMOB_X] + rand(-.eggRadius, .eggRadius);
+				.@y = .@boss[UMOB_Y] + rand(-.eggRadius, .eggRadius);
+				if (checkcell(@zarena_map$, .@x, .@y, CELL_CHKPASS))
+					break;
+			}
+			if (.@try == 10)
+				continue;
+			monster @zarena_map$, .@x, .@y, "--ja--", 3974, 1;
+			.@k = getarraysize(@zarena_eggs);
+			@zarena_eggs[.@k] = $@mobid[0];
+			@zarena_egg_born[.@k] = .@now;
+		}
+		@zarena_next_eggs = .@now + .eggInterval;
+	}
+	for (.@k = getarraysize(@zarena_eggs) - 1; .@k >= 0; .@k--) {
+		if (unitexists(@zarena_eggs[.@k])) {
+			if (.@now - @zarena_egg_born[.@k] < .eggHatch)
+				continue;
+			getunitdata @zarena_eggs[.@k], .@egg;
+			unitkill @zarena_eggs[.@k];
+			monster @zarena_map$, .@egg[UMOB_X], .@egg[UMOB_Y], "--ja--", 3973, 1;
+		}
+		deletearray @zarena_eggs[.@k], 1;
+		deletearray @zarena_egg_born[.@k], 1;
+	}
+	return;
+
+L_SpawnFlowers:
+	getunitdata @zarena_boss, .@boss;
+	setarray @zarena_base[0], .@boss[UMOB_DEF], .@boss[UMOB_MDEF];
+	for (.@f = 0; .@f < getarraysize(.flowerDX); .@f++) {
+		@zarena_flower_x[.@f] = .@boss[UMOB_X] + .flowerDX[.@f];
+		@zarena_flower_y[.@f] = .@boss[UMOB_Y] + .flowerDY[.@f];
+		monster @zarena_map$, @zarena_flower_x[.@f], @zarena_flower_y[.@f], "--ja--", 3903, 1;
+		@zarena_flower[.@f] = $@mobid[0];
+		@zarena_flower_dead[.@f] = 0;
+	}
+	@zarena_next_heal = gettimetick(2) + .flowerHealInterval;
+	return;
+
+L_Flowers:
+	.@now = getarg(0);
+	.@alive = 0;
+	for (.@f = 0; .@f < getarraysize(@zarena_flower); .@f++) {
+		if (unitexists(@zarena_flower[.@f])) {
+			.@alive++;
+			continue;
+		}
+		if (!@zarena_flower_dead[.@f]) {
+			@zarena_flower_dead[.@f] = .@now;
+			continue;
+		}
+		if (.@now - @zarena_flower_dead[.@f] < .flowerRespawn)
+			continue;
+		monster @zarena_map$, @zarena_flower_x[.@f], @zarena_flower_y[.@f], "--ja--", 3903, 1;
+		@zarena_flower[.@f] = $@mobid[0];
+		@zarena_flower_dead[.@f] = 0;
+		.@alive++;
+	}
+	setunitdata @zarena_boss, UMOB_DEF, @zarena_base[0] * (100 + .@alive * .flowerBuff) / 100;
+	setunitdata @zarena_boss, UMOB_MDEF, @zarena_base[1] * (100 + .@alive * .flowerBuff) / 100;
+	sc_end SC_INCATKRATE, @zarena_boss;
+	if (.@alive)
+		sc_start SC_INCATKRATE, 2000, .@alive * .flowerBuff, 10000, SCSTART_NOAVOID, @zarena_boss;
+	@zarena_flowers_alive = .@alive;
+	if (.@alive && .@now >= @zarena_next_heal) {
+		getunitdata @zarena_boss, .@boss;
+		.@heal = .@boss[UMOB_MAXHP] / 1000 * .flowerHeal * .@alive;
+		.@target = .@boss[UMOB_HP] + .@heal;
+		if (.@target > .@boss[UMOB_MAXHP])
+			.@target = .@boss[UMOB_MAXHP];
+		setunitdata @zarena_boss, UMOB_HP, .@target;
+		@zarena_next_heal = .@now + .flowerHealInterval;
+	}
+	return;
+
+L_Cleanup:
+	for (.@k = 0; .@k < getarraysize(@zarena_eggs); .@k++)
+		if (unitexists(@zarena_eggs[.@k]))
+			unitkill @zarena_eggs[.@k];
+	for (.@k = 0; .@k < getarraysize(@zarena_flower); .@k++)
+		if (unitexists(@zarena_flower[.@k]))
+			unitkill @zarena_flower[.@k];
+	deletearray @zarena_eggs;
+	deletearray @zarena_egg_born;
+	deletearray @zarena_flower;
+	deletearray @zarena_flower_dead;
+	deletearray @zarena_flower_x;
+	deletearray @zarena_flower_y;
+	deletearray @zarena_base;
+	@zarena_boss = 0;
+	@zarena_flowers_alive = 0;
+	@zarena_key$ = "";
+	@zarena_map$ = "";
+	return;
 }
