@@ -86,7 +86,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
-| `python tools/zero-lab/lab/arena_check.py gtb [--hit 20]` | The GM bot enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss |
+| `python tools/zero-lab/lab/arena_check.py gtb [--practice] [--hit 20] [--watch 30]` | The GM bot, ignored by monsters, enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss, `--watch` samples monsters and `@zarenainfo` |
 | `python tools/zero-lab/lab/sql.py "<statement>"` | Runs one SQL statement |
 
 - Run them with plain `python`, not `python -I`: they import their sibling modules.
@@ -105,6 +105,13 @@ They read machine paths from a `lab` object in `local.json`:
 - The session bot stays passive (no attack, sit or teleport on damage) so the
   player or a plugin fights. Inside the game, `@zarena gtb` opens the Prontera
   Culvert arena and `@zarena gtb practice` spawns the boss with 10% HP.
+- Arena mechanics (lab values at the top of `npc/zero/arenas.txt`, since Zero
+  publishes none): the GTB lays 3 Ancient Thief Bug Eggs around itself every
+  20 s, and an egg alive 15 s later hatches into a Sewer Thief Bug. The Fallen
+  Orc Hero has 5 Shaman's Flowers that return 5 s after being destroyed; each
+  living flower gives it +10% ATK, DEF and MDEF and heals 0.5% of its HP every
+  5 s. Eggs and flowers take 1 damage per hit. GMs can read the live state with
+  `@zarenainfo`.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
   `cmd.txt` and read `lab.log`.
 
