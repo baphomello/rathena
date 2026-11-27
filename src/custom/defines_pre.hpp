@@ -9,6 +9,9 @@
  * For detailed guidance on these check http://rathena.org/wiki/SRC/config/
  **/
 
+// Zero lab: the lab client is the kRO RE Ragexe 2026-02-19.
+#define PACKETVER 20260619
+
 
 
 #endif /* CONFIG_CUSTOM_DEFINES_PRE_HPP */
