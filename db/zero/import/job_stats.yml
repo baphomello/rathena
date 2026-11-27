@@ -1,6 +1,11 @@
-# Zero lab: Ragnarok Zero Global caps the base level at 80.
-# Mirrored into db/import/ by tools/zero-lab/zerolab.py; only MaxBaseLevel
-# changes, every other job field keeps the Renewal value.
+# Zero lab: Ragnarok Zero Global caps the base level at 80, and the Wizard
+# reaches job level 70 with its own job EXP and job bonus stats. The Wizard
+# values come from rozeroplanner.com (Zero Global v0.35.0 data), which says
+# they were checked against the live client; JobExp follows rAthena's "EXP
+# to the next level" convention. Every level with a Renewal or a Zero bonus
+# lists all six stats, so no Renewal bonus is left behind. Other jobs and
+# fields keep the Renewal values. Mirrored into db/import/ by
+# tools/zero-lab/zerolab.py.
 
 Header:
   Type: JOB_STATS
@@ -38,3 +43,519 @@ Body:
       Star_Gladiator2: true
       Soul_Linker: true
     MaxBaseLevel: 80
+  - Jobs:
+      Wizard: true
+    MaxJobLevel: 70
+    JobExp:
+      - Level: 1
+        Exp: 1600
+      - Level: 2
+        Exp: 2500
+      - Level: 3
+        Exp: 4200
+      - Level: 4
+        Exp: 7000
+      - Level: 5
+        Exp: 10300
+      - Level: 6
+        Exp: 15900
+      - Level: 7
+        Exp: 18900
+      - Level: 8
+        Exp: 20900
+      - Level: 9
+        Exp: 22600
+      - Level: 10
+        Exp: 24900
+      - Level: 11
+        Exp: 28800
+      - Level: 12
+        Exp: 31500
+      - Level: 13
+        Exp: 32000
+      - Level: 14
+        Exp: 33300
+      - Level: 15
+        Exp: 35100
+      - Level: 16
+        Exp: 40500
+      - Level: 17
+        Exp: 44100
+      - Level: 18
+        Exp: 46300
+      - Level: 19
+        Exp: 48500
+      - Level: 20
+        Exp: 50700
+      - Level: 21
+        Exp: 56000
+      - Level: 22
+        Exp: 59400
+      - Level: 23
+        Exp: 63500
+      - Level: 24
+        Exp: 68100
+      - Level: 25
+        Exp: 76000
+      - Level: 26
+        Exp: 87700
+      - Level: 27
+        Exp: 94500
+      - Level: 28
+        Exp: 104600
+      - Level: 29
+        Exp: 114600
+      - Level: 30
+        Exp: 126600
+      - Level: 31
+        Exp: 143700
+      - Level: 32
+        Exp: 158000
+      - Level: 33
+        Exp: 172300
+      - Level: 34
+        Exp: 188600
+      - Level: 35
+        Exp: 208100
+      - Level: 36
+        Exp: 233500
+      - Level: 37
+        Exp: 259600
+      - Level: 38
+        Exp: 280400
+      - Level: 39
+        Exp: 300300
+      - Level: 40
+        Exp: 326800
+      - Level: 41
+        Exp: 384900
+      - Level: 42
+        Exp: 445200
+      - Level: 43
+        Exp: 492000
+      - Level: 44
+        Exp: 575700
+      - Level: 45
+        Exp: 655900
+      - Level: 46
+        Exp: 769300
+      - Level: 47
+        Exp: 894000
+      - Level: 48
+        Exp: 1058700
+      - Level: 49
+        Exp: 1207000
+      - Level: 50
+        Exp: 1335400
+      - Level: 51
+        Exp: 1669250
+      - Level: 52
+        Exp: 2086562
+      - Level: 53
+        Exp: 2608202
+      - Level: 54
+        Exp: 3260252
+      - Level: 55
+        Exp: 4075315
+      - Level: 56
+        Exp: 5094143
+      - Level: 57
+        Exp: 6367678
+      - Level: 58
+        Exp: 7959597
+      - Level: 59
+        Exp: 9949496
+      - Level: 60
+        Exp: 12436870
+      - Level: 61
+        Exp: 15546087
+      - Level: 62
+        Exp: 19432608
+      - Level: 63
+        Exp: 24290760
+      - Level: 64
+        Exp: 30363450
+      - Level: 65
+        Exp: 37954312
+      - Level: 66
+        Exp: 47442890
+      - Level: 67
+        Exp: 59303612
+      - Level: 68
+        Exp: 74129515
+      - Level: 69
+        Exp: 92661893
+      - Level: 70
+        Exp: 115827366
+    BonusStats:
+      - Level: 1
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 2
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 3
+        Str: 0
+        Agi: 0
+        Vit: 1
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 4
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 5
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 6
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 8
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 9
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 10
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 12
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 1
+      - Level: 13
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 14
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 15
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 17
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 18
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 19
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 20
+        Str: 1
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 22
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 23
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 24
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 26
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 28
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 29
+        Str: 0
+        Agi: 0
+        Vit: 1
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 31
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 32
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 33
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 34
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 36
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 37
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 38
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 39
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 40
+        Str: 1
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 41
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 1
+      - Level: 43
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 45
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 46
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 47
+        Str: 0
+        Agi: 0
+        Vit: 1
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 48
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 49
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 50
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 53
+        Str: 0
+        Agi: 0
+        Vit: 1
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 55
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 56
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 57
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 1
+      - Level: 59
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 60
+        Str: 1
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 61
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 62
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
+      - Level: 65
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 66
+        Str: 0
+        Agi: 0
+        Vit: 1
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 67
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 0
+        Dex: 1
+        Luk: 0
+      - Level: 69
+        Str: 0
+        Agi: 1
+        Vit: 0
+        Int: 0
+        Dex: 0
+        Luk: 0
+      - Level: 70
+        Str: 0
+        Agi: 0
+        Vit: 0
+        Int: 1
+        Dex: 0
+        Luk: 0
