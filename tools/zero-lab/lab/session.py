@@ -8,11 +8,17 @@ import os, socket, subprocess, sys, time
 import config, zerolab
 from bots import Bot
 
-XKORE = ";".join([
+XKORE = [
     "XKore 1", "XKore_port 2350", "XKore_listenIp 127.0.0.1", "XKore_injectDLL 1",
     "XKore_lookForProcess 1", "XKore_autoAttachIfOneExe 1", "XKore_exeName Ragnarok.exe",
     "XKore_bypassBotDetection 0",
-])
+]
+# The bot only watches while the player or a plugin fights: a boss hit must not
+# trigger a teleport or make it sit.
+PASSIVE = [
+    "teleportAuto_maxDmg 0", "teleportAuto_deadly 0", "teleportAuto_atkMiss 0", "teleportAuto_hp 0",
+    "sitAuto_hp_lower 0", "sitAuto_sp_lower 0", "attackAuto 0",
+]
 
 
 def listening(port):
@@ -44,7 +50,7 @@ def main():
     if listening(2350):
         sys.exit("port 2350 is busy; another X-Kore 1 bot is running")
 
-    bot = Bot("wizard", "xk1", extra_cfg=XKORE)
+    bot = Bot("wizard", "xk1", extra_cfg=";".join(XKORE + PASSIVE))
     wait_for(lambda: listening(2350), 60, "the X-Kore 1 server")
     config.AUTOLOGIN_LOG.unlink(missing_ok=True)
     env = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")

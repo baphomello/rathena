@@ -86,6 +86,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
+| `python tools/zero-lab/lab/arena_check.py gtb [--hit 20]` | The GM bot enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss |
 | `python tools/zero-lab/lab/sql.py "<statement>"` | Runs one SQL statement |
 
 - Run them with plain `python`, not `python -I`: they import their sibling modules.
@@ -101,6 +102,9 @@ They read machine paths from a `lab` object in `local.json`:
   set's names and slots from `<runtime_dir>/openkore/zero_item_names.txt`.
 - AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
   a lab server restart.
+- The session bot stays passive (no attack, sit or teleport on damage) so the
+  player or a plugin fights. Inside the game, `@zarena gtb` opens the Prontera
+  Culvert arena and `@zarena gtb practice` spawns the boss with 10% HP.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
   `cmd.txt` and read `lab.log`.
 
