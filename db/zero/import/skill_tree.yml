@@ -1,0 +1,57 @@
+# Zero lab: Ragnarok Zero Global moves Earth Spike to the Mage tree and gives
+# the Wizard the High Wizard skills. Levels and prerequisites come from the
+# Zero Global client's skillinfoz/skillinfolist.lub and skilltreeview.lub;
+# the skills keep their Renewal effects. Wizard keeps its own Earth Spike
+# entry: a MaxLevel 0 removal would also block the Mage one from being
+# inherited, and both entries are identical. Mirrored into db/import/ by
+# tools/zero-lab/zerolab.py.
+
+Header:
+  Type: SKILL_TREE_DB
+  Version: 1
+
+Body:
+  - Job: Mage
+    Tree:
+      - Name: WZ_EARTHSPIKE
+        MaxLevel: 5
+        Requires:
+          - Name: MG_STONECURSE
+            Level: 1
+  - Job: Wizard
+    Tree:
+      - Name: HW_MAGICPOWER
+        MaxLevel: 10
+      - Name: HW_MAGICCRASHER
+        MaxLevel: 1
+        Requires:
+          - Name: MG_SRECOVERY
+            Level: 1
+      - Name: HW_NAPALMVULCAN
+        MaxLevel: 5
+        Requires:
+          - Name: MG_NAPALMBEAT
+            Level: 5
+      - Name: HW_SOULDRAIN
+        MaxLevel: 10
+        Requires:
+          - Name: MG_SRECOVERY
+            Level: 5
+          - Name: MG_SOULSTRIKE
+            Level: 7
+      - Name: HW_GANBANTEIN
+        MaxLevel: 1
+        Requires:
+          - Name: WZ_ESTIMATION
+            Level: 1
+          - Name: WZ_ICEWALL
+            Level: 1
+      - Name: HW_GRAVITATION
+        MaxLevel: 5
+        Requires:
+          - Name: WZ_QUAGMIRE
+            Level: 1
+          - Name: HW_MAGICCRASHER
+            Level: 1
+          - Name: HW_MAGICPOWER
+            Level: 10

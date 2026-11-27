@@ -67,3 +67,6 @@ Server logs go to `<runtime_dir>/logs`.
 - The login PIN is on. Each account gets a random 4-digit PIN in
   `credentials.json`; `up` writes it to the database, so labs created before
   PINs existed get one on their next start.
+- `db/zero/import/skill_tree.yml` gives Mage and Wizard the Zero Global trees:
+  Earth Spike in the Mage tree and the High Wizard skills in the Wizard tree.
+  The skills keep their Renewal effects.
