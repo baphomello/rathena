@@ -1,0 +1,56 @@
+//===== rAthena Script =======================================
+//= Zero lab: memorial boss arenas
+//===== Description: =========================================
+//= @zarena <gtb|orc|maya> [practice]
+//= Opens a private instance for the caller and spawns one
+//= Ragnarok Zero Global memorial boss. "practice" spawns it
+//= with 10% of its HP so test fights stay short.
+//============================================================
+
+-	script	ZeroLabArenas	-1,{
+	end;
+
+OnInit:
+	bindatcmd "zarena", strnpcinfo(3) + "::OnCommand", 0, 99;
+	setarray .keys$, "gtb", "orc", "maya";
+	setarray .instances$, "Zero Lab: Prontera Culvert", "Zero Lab: Orc's Memory", "Zero Lab: Ant Hell";
+	setarray .maps$, "1@pump", "2@orcs", "1@face";
+	setarray .bosses, 3975, 3901, 1147;
+	setarray .bossX, 60, 44, 214;
+	setarray .bossY, 86, 72, 104;
+	end;
+
+OnCommand:
+	.@count = getarraysize(.keys$);
+	for (.@i = 0; .@i < .@count; .@i++)
+		if (.keys$[.@i] == .@atcmd_parameters$[0])
+			break;
+	if (.@i == .@count) {
+		message strcharinfo(0), "Usage: @zarena <gtb|orc|maya> [practice]";
+		end;
+	}
+	.@practice = (.@atcmd_parameters$[1] == "practice");
+
+	.@previous = instance_id(IM_CHAR);
+	if (.@previous > 0)
+		instance_destroy .@previous;
+
+	.@instance = instance_create(.instances$[.@i], IM_CHAR);
+	if (.@instance <= 0) {
+		message strcharinfo(0), "Could not create the arena (error " + .@instance + ").";
+		end;
+	}
+	if (instance_enter(.instances$[.@i], -1, -1, getcharid(0), .@instance) != IE_OK) {
+		message strcharinfo(0), "Could not enter the arena.";
+		end;
+	}
+
+	monster instance_mapname(.maps$[.@i], .@instance), .bossX[.@i], .bossY[.@i], "--ja--", .bosses[.@i], 1;
+	if (.@practice) {
+		.@hp = getmonsterinfo(.bosses[.@i], MOB_MAXHP) / 10;
+		setunitdata $@mobid[0], UMOB_MAXHP, .@hp;
+		setunitdata $@mobid[0], UMOB_HP, .@hp;
+	}
+	message strcharinfo(0), "Arena ready: " + getmonsterinfo(.bosses[.@i], MOB_NAME) + (.@practice ? " (practice HP)" : "") + ".";
+	end;
+}

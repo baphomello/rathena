@@ -1,0 +1,37 @@
+# Zero lab arenas: private copies of existing instance maps. NoNpc keeps the
+# original instance scripts (and the monsters they spawn) out, so a single boss
+# fight can be measured without interference. Entry cells sit 8 cells from the
+# boss inside the most open area of each map.
+
+Header:
+  Type: INSTANCE_DB
+  Version: 2
+
+Body:
+  - Id: 9001
+    Name: "Zero Lab: Prontera Culvert"
+    TimeLimit: 3600
+    IdleTimeOut: 600
+    NoNpc: true
+    Enter:
+      Map: 1@pump
+      X: 60
+      Y: 78
+  - Id: 9002
+    Name: "Zero Lab: Orc's Memory"
+    TimeLimit: 3600
+    IdleTimeOut: 600
+    NoNpc: true
+    Enter:
+      Map: 2@orcs
+      X: 44
+      Y: 64
+  - Id: 9003
+    Name: "Zero Lab: Ant Hell"
+    TimeLimit: 3600
+    IdleTimeOut: 600
+    NoNpc: true
+    Enter:
+      Map: 1@face
+      X: 214
+      Y: 96
