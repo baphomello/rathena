@@ -11,6 +11,7 @@ CLIENT = RUNTIME / "client"
 RUNS = RUNTIME / "runs"
 OPENKORE = RUNTIME / "openkore"
 AUTOLOGIN_LOG = CLIENT / "Plugins" / "autoLogin.log"
+ITEM_NAMES = OPENKORE / "zero_item_names.txt"
 
 
 def path(key):

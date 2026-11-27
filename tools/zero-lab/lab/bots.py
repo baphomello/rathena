@@ -37,6 +37,7 @@ class Bot:
         env = os.environ.copy()
         env["PATH"] = os.pathsep.join([str(perl / "perl" / "bin"), str(perl / "c" / "bin"), env["PATH"]])
         env["LABCMD_DIR"] = str(root)
+        env["LABCMD_ITEM_NAMES"] = str(config.ITEM_NAMES)
         env["PERL5LIB"] = str(HELPERS)
         args = [str(perl / "perl" / "bin" / "perl.exe"), "openkore.pl", f"--control={control};{tree / 'control'}",
                 f"--plugins={root / 'plugins'}", f"--tables={config.OPENKORE / 'tables'};tables",

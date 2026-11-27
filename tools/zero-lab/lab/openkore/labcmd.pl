@@ -18,6 +18,20 @@ Log::addHook(sub {
 	close $f;
 });
 
+# OpenKore searches the server's table subfolders of its own tables folder
+# first, so names of Zero items are merged here once the tables are loaded.
+Plugins::addHook('start3', sub {
+	my $file = $ENV{LABCMD_ITEM_NAMES} or return;
+	open(my $f, '<:encoding(UTF-8)', $file) or return;
+	while (my $line = <$f>) {
+		my ($id, $name, $slots) = split /#/, $line;
+		next unless defined $slots && $id =~ /^\d+$/;
+		$Globals::items_lut{$id} = $name;
+		$Globals::itemSlotCount_lut{$id} = $slots;
+	}
+	close $f;
+});
+
 my $announced;
 
 Plugins::addHook('mainLoop_pre', sub {

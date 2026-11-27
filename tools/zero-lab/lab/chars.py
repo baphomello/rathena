@@ -16,7 +16,6 @@ CHARACTERS = {
     "wizard": dict(name="ZeroWizard", cls=9, base=70, job=70, stats=(1, 1, 1, 1, 1, 1), map=("prontera", 150, 191)),
 }
 PACKET_VERSION = "kRO/Ragexe_2021_11_03"
-EXTRA_RECV_PACKETS = ["02F7 47"]
 NV_BASIC, MG_ENERGYCOAT = 1, 157
 FIRST_CLASS_SKILL_POINTS = 49
 
@@ -68,14 +67,11 @@ def create_characters(db, accounts):
 
 def write_openkore_files(accounts):
     tables = config.OPENKORE / "tables"
-    (tables / PACKET_VERSION).mkdir(parents=True, exist_ok=True)
+    tables.mkdir(parents=True, exist_ok=True)
     (tables / "servers.txt").write_text(
         f"[Zero Lab]\nip 127.0.0.1\nport {zerolab.PORTS['login']}\nprivate 1\nmaster_version 1\nversion 55\n"
         f"serverType kRO_RagexeRE_2021_11_03\nserverEncoding Western\naddTableFolders {PACKET_VERSION};kRO\n"
         "charBlockSize 175\n", encoding="utf-8")
-    recv = (config.path("openkore_tree") / "tables" / PACKET_VERSION / "recvpackets.txt").read_text(encoding="utf-8")
-    (tables / PACKET_VERSION / "recvpackets.txt").write_text(
-        recv.rstrip("\r\n") + "\n" + "\n".join(EXTRA_RECV_PACKETS) + "\n", encoding="utf-8")
     template = config.path("openkore_control_template").read_text(encoding="utf-8")
     for key in CHARACTERS:
         control = config.OPENKORE / f"control-{key}"

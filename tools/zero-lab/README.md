@@ -92,9 +92,13 @@ They read machine paths from a `lab` object in `local.json`:
 - The client copy is muted only when the source client is.
 - The copy binds Sit/Stand to Insert and lists `zero-lab.grf` first in its own
   `DATA.INI`, so the Mage and Wizard skill windows use the Zero layout.
-- The copy has its own `System` folder: its `itemInfo_true.lub` loads the lab
-  client's table and adds the gear set's Zero items, and `zero-lab.grf` carries
-  their missing icons. Subfolders stay junctions to the lab client.
+- The lab client's ROenglishRE patch reads items from `SystemEN\itemInfo.lua`,
+  not `System\iteminfo_true.lub`. The copy has its own `SystemEN` folder whose
+  `itemInfo_C.lua` overrides the gear set's items with their Zero entries, and
+  `zero-lab.grf` carries their missing icons. Subfolders stay junctions.
+- OpenKore searches the server's table subfolders of its own `tables` first,
+  so a copy in the lab tables folder is never read; `labcmd.pl` merges the gear
+  set's names and slots from `<runtime_dir>/openkore/zero_item_names.txt`.
 - AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
   a lab server restart.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to

@@ -4,10 +4,12 @@ Large files are hard links and asset folders are junctions of the lab client, so
 the copy costs no disk and the source is never modified. The copy gets the
 Stalkore Forwarder and AutoLogin, Sit/Stand on Insert, and zero-lab.grf, which
 gives the Mage and Wizard skill windows Zero Global's layout and the icons of
-Zero items. Its own System/iteminfo_true.lub loads the lab client's item table
-and adds the Zero items of the lab gear set; the client opens that file from
-disk with Lua's standard libraries, so dofile is available. Files that are
-already identical are skipped, so a running client does not block a refresh.
+Zero items. The lab client is patched by the ROenglishRE translation to read
+its items from SystemEN\\itemInfo.lua, so the copy gets its own SystemEN folder
+whose itemInfo_C.lua overrides the lab gear set's items with their Zero
+Global entries. OpenKore gets their names and slots through the labcmd plugin.
+Files that are already identical are skipped, so a running client does not
+block a refresh.
 """
 import filecmp, os, re, shutil, subprocess
 import config, gear
@@ -16,8 +18,7 @@ from luadump import evaluate
 
 LINK_SUFFIXES = {".grf", ".dll", ".asi", ".m3d", ".manifest"}
 COPY_NAMES = {"DATA.INI", "tipOfTheDay.txt", "GuildTip.txt", "steam_appid.txt"}
-JUNCTIONS = ["data", "SystemEN", "Skin", "AI", "BGM", "NavigationData"]
-ITEM_INFO, ITEM_INFO_KRO = "itemInfo_true.lub", "itemInfo_kro.lub"
+JUNCTIONS = ["data", "System", "Skin", "AI", "BGM", "NavigationData"]
 ICON_FOLDERS = ("data\\texture\\유저인터페이스\\item\\", "data\\texture\\유저인터페이스\\collection\\")
 # The Zero client stores these icons DES-encrypted, which grf.py does not read;
 # the lab client's generic icon stands in.
@@ -91,22 +92,22 @@ def list_first(ini_path, grf_name):
     write_if_changed(ini_path, data)
 
 
-def own_system_folder(source, target):
-    system = target / "System"
-    if system.is_junction():
-        os.rmdir(system)
-    system.mkdir(exist_ok=True)
-    for item in (source / "System").iterdir():
-        dest = system / item.name
-        if item.name.lower() == ITEM_INFO.lower():
-            if not (system / ITEM_INFO_KRO).exists():
-                os.link(item, system / ITEM_INFO_KRO)
-        elif dest.exists():
+def own_system_en_folder(source, target):
+    folder = target / "SystemEN"
+    if folder.is_junction():
+        os.rmdir(folder)
+    folder.mkdir(exist_ok=True)
+    for item in (source / "SystemEN").iterdir():
+        dest = folder / item.name
+        if dest.exists():
             continue
-        elif item.is_dir():
+        if item.is_dir():
             subprocess.run(["cmd", "/c", "mklink", "/J", str(dest), str(item)], check=True, capture_output=True)
         else:
             shutil.copy2(item, dest)
+    loader = (folder / "itemInfo.lua").read_bytes()
+    assert loader.count(b"DisplayCustomServer = 1") <= 1
+    write_if_changed(folder / "itemInfo.lua", loader.replace(b"DisplayCustomServer = 1", b"DisplayCustomServer = 0"))
 
 
 def lua_text(value):
@@ -138,8 +139,8 @@ def zero_items():
     return items
 
 
-def item_info_wrapper(items):
-    lines = [f'dofile("System\\\\{ITEM_INFO_KRO}")']
+def item_overrides(items):
+    lines = ["tbl_custom = {", "}", "tbl_override = {"]
     for item_id, entry in sorted(items.items()):
         fields = []
         for key, value in entry.items():
@@ -148,8 +149,15 @@ def item_info_wrapper(items):
             elif isinstance(value, str):
                 value = lua_text(value)
             fields.append(f"{key} = {value}")
-        lines.append(f"tbl[{item_id}] = {{ " + ", ".join(fields) + " }")
+        lines.append(f"\t[{item_id}] = {{ " + ", ".join(fields) + ", costume = false },")
+    lines.append("}")
     return ("\r\n".join(lines) + "\r\n").encode("cp949", "replace")
+
+
+def openkore_item_names(items):
+    lines = [f"{item_id}#{entry['identifiedDisplayName']}#{entry['slotCount']}#" for item_id, entry in sorted(items.items())]
+    config.ITEM_NAMES.parent.mkdir(parents=True, exist_ok=True)
+    write_if_changed(config.ITEM_NAMES, ("\n".join(lines) + "\n").encode("utf-8"))
 
 
 def missing_icons(source, items):
@@ -180,9 +188,10 @@ def main():
     install(config.path("autologin_dll"), target / "Plugins" / "autoLogin.dll")
     write_if_changed(target / "plugins.json", b'{"plugins": ["Plugins/autoLogin.dll"]}\n')
     write_if_changed(target / "Plugins" / "autoLogin.ini", autologin_ini(config.credentials()["accounts"]["wizard"]))
-    own_system_folder(source, target)
+    own_system_en_folder(source, target)
     items = zero_items()
-    write_if_changed(target / "System" / ITEM_INFO, item_info_wrapper(items))
+    write_if_changed(target / "SystemEN" / "itemInfo_C.lua", item_overrides(items))
+    openkore_item_names(items)
     overlay = {SKILL_TREE: zero_skill_tree(source), **missing_icons(source, items)}
     write_if_changed(target / OVERLAY, build_grf(overlay))
     list_first(target / "DATA.INI", OVERLAY)
