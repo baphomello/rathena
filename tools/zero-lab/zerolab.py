@@ -25,6 +25,9 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 LOCAL_CONFIG = pathlib.Path(__file__).with_name("local.json")
 ZERO_DB_IMPORTS = REPO / "db" / "zero" / "import"
 ZERO_SCRIPTS = REPO / "npc" / "zero"
+# Zero Global memorial maps that rAthena and the kRO lab client lack; lab/zero_maps.py
+# builds them from the Zero client.
+ZERO_MAPS = ("1@sewb2", "1@ant01")
 
 DB_NAME = "zero_lab"
 PORTS = {"db": 33358, "login": 26900, "char": 26121, "map": 25121}
@@ -150,6 +153,7 @@ def write_conf_imports(credentials):
         "map_conf.txt": ["bind_ip: 127.0.0.1", "char_ip: 127.0.0.1", f"char_port: {PORTS['char']}",
                          "map_ip: 127.0.0.1", f"map_port: {PORTS['map']}",
                          f"userid: {credentials['interserver_userid']}", f"passwd: {credentials['interserver_password']}"]
+                        + [f"map: {name}" for name in ZERO_MAPS]
                         + [f"npc: {script.relative_to(REPO).as_posix()}" for script in sorted(ZERO_SCRIPTS.glob("*.txt"))],
     }
     for name, lines in files.items():

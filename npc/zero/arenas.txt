@@ -4,7 +4,8 @@
 //= @zarena <gtb|orc|maya> [practice]
 //= Opens a private instance for the caller and spawns one
 //= Ragnarok Zero Global memorial boss. "practice" spawns it
-//= with 10% of its HP so test fights stay short.
+//= at 10% of its HP so test fights stay short. Arenas give no
+//= EXP, so fights never change a test character's level.
 //=
 //= Memorial mechanics, run every second while the caller
 //= stays in the arena and the boss lives:
@@ -27,10 +28,10 @@ OnInit:
 	bindatcmd "zarenainfo", strnpcinfo(3) + "::OnInfo", 99, 99;
 	setarray .keys$, "gtb", "orc", "maya";
 	setarray .instances$, "Zero Lab: Prontera Culvert", "Zero Lab: Orc's Memory", "Zero Lab: Ant Hell";
-	setarray .maps$, "1@pump", "2@orcs", "1@face";
+	setarray .maps$, "1@sewb2", "2@orcs", "1@ant01";
 	setarray .bosses, 3975, 3901, 1147;
-	setarray .bossX, 60, 44, 214;
-	setarray .bossY, 86, 72, 104;
+	setarray .bossX, 148, 44, 200;
+	setarray .bossY, 68, 72, 228;
 	// Eggs: first wave, wave interval and hatch time in seconds.
 	.eggFirst = 10;
 	.eggInterval = 20;
@@ -72,13 +73,15 @@ OnCommand:
 		end;
 	}
 	@zarena_map$ = instance_mapname(.maps$[.@i], .@instance);
+	// Test characters keep the level they were built for.
+	setmapflag @zarena_map$, MF_NOBASEEXP;
+	setmapflag @zarena_map$, MF_NOJOBEXP;
 	monster @zarena_map$, .bossX[.@i], .bossY[.@i], "--ja--", .bosses[.@i], 1;
 	@zarena_boss = $@mobid[0];
-	if (.@practice) {
-		.@hp = getmonsterinfo(.bosses[.@i], MOB_MAXHP) / 10;
-		setunitdata @zarena_boss, UMOB_MAXHP, .@hp;
-		setunitdata @zarena_boss, UMOB_HP, .@hp;
-	}
+	// Only HP goes down: lowering UMOB_MAXHP leaves HP at the old maximum,
+	// because status_set_maxhp subtracts the two maximums as unsigned.
+	if (.@practice)
+		setunitdata @zarena_boss, UMOB_HP, getmonsterinfo(.bosses[.@i], MOB_MAXHP) / 10;
 	@zarena_key$ = .keys$[.@i];
 	if (@zarena_key$ == "gtb")
 		@zarena_next_eggs = gettimetick(2) + .eggFirst;

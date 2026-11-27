@@ -39,8 +39,11 @@ class Bot:
         env["LABCMD_DIR"] = str(root)
         env["LABCMD_ITEM_NAMES"] = str(config.ITEM_NAMES)
         env["PERL5LIB"] = str(HELPERS)
+        fields = config.OPENKORE / "fields"
+        if not fields.is_dir():
+            raise RuntimeError(f"{fields} is missing; run zero_maps.py first")
         args = [str(perl / "perl" / "bin" / "perl.exe"), "openkore.pl", f"--control={control};{tree / 'control'}",
-                f"--plugins={root / 'plugins'}", f"--tables={config.OPENKORE / 'tables'};tables",
+                f"--plugins={root / 'plugins'}", f"--tables={config.OPENKORE / 'tables'};tables", f"--fields={fields}",
                 f"--logs={root / 'logs'}", "--interface=LabNull"]
         self.out = (root / "stdout.log").open("wb")
         self.proc = subprocess.Popen(args, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=self.out,

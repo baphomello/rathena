@@ -3,8 +3,8 @@
 Large files are hard links and asset folders are junctions of the lab client, so
 the copy costs no disk and the source is never modified. The copy gets the
 Stalkore Forwarder and AutoLogin, Sit/Stand on Insert, and zero-lab.grf, which
-gives the Mage and Wizard skill windows Zero Global's layout and the icons of
-Zero items. The lab client is patched by the ROenglishRE translation to read
+gives the Mage and Wizard skill windows Zero Global's layout, the icons of
+Zero items and the Zero memorial maps the lab client lacks. The lab client is patched by the ROenglishRE translation to read
 its items from SystemEN\\itemInfo.lua, so the copy gets its own SystemEN folder
 whose itemInfo_C.lua overrides the lab gear set's items with their Zero
 Global entries. OpenKore gets their names and slots through the labcmd plugin.
@@ -12,7 +12,7 @@ Files that are already identical are skipped, so a running client does not
 block a refresh.
 """
 import filecmp, os, re, shutil, subprocess
-import config, gear
+import config, gear, zero_maps
 from grf import Grf, build_grf
 from luadump import evaluate
 
@@ -192,7 +192,8 @@ def main():
     items = zero_items()
     write_if_changed(target / "SystemEN" / "itemInfo_C.lua", item_overrides(items))
     openkore_item_names(items)
-    overlay = {SKILL_TREE: zero_skill_tree(source), **missing_icons(source, items)}
+    overlay = {SKILL_TREE: zero_skill_tree(source), **missing_icons(source, items),
+               **zero_maps.client_files(Grf(config.path("zero_global_grf")))}
     write_if_changed(target / OVERLAY, build_grf(overlay))
     list_first(target / "DATA.INI", OVERLAY)
     bind_sit_to_insert(target / "savedata" / "UserKeys.lua")

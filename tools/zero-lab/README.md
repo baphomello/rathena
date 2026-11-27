@@ -81,6 +81,7 @@ They read machine paths from a `lab` object in `local.json`:
 |---|---|
 | `python tools/zero-lab/lab/chars.py` | Creates ZeroGM and ZeroWizard, the OpenKore tables and the control folders |
 | `python tools/zero-lab/lab/chars.py --fresh-wizard 70 70` | Offline ZeroWizard at base/job 70/70 with every stat at 1, the status and skill points of those levels, and only Basic Skill 9 and Energy Coat |
+| `python tools/zero-lab/lab/zero_maps.py` | Builds the Zero memorial maps rAthena and the kRO client lack (`1@sewb2`, `1@ant01`) from the Zero client: server map cache and index, OpenKore fields in `<runtime_dir>/openkore/fields`. Run it before `client.py`, the bots and `zerolab.py up` |
 | `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
 | `python tools/zero-lab/lab/gear.py` | Gives an offline ZeroWizard a moderate Zero equipment set, equipped, with a few affixes and a Vitata Card |
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
@@ -104,13 +105,24 @@ They read machine paths from a `lab` object in `local.json`:
   a lab server restart.
 - The session bot stays passive (no attack, sit or teleport on damage) so the
   player or a plugin fights. Inside the game, `@zarena gtb` opens the Prontera
-  Culvert arena and `@zarena gtb practice` spawns the boss with 10% HP.
+  Culvert arena and `@zarena gtb practice` spawns the boss at 10% HP.
+  Arenas give no EXP, so fights keep the test character's level.
+- The arenas use the Zero Global memorial maps: `1@sewb2` (Prontera Culvert;
+  the fight starts in its water room, where Water Ball can be cast) and
+  `1@ant01` (Ant Hell). The Orc arena stays on `2@orcs`, where the classic
+  Orc's Memory puts the Orc Hero, until the Zero map is confirmed.
+- The lab bots read fields from `<runtime_dir>/openkore/fields`, which holds
+  the OpenKore tree's fields plus the generated Zero maps. Their water cells
+  follow rAthena's map cache rule, so the bot and the server agree on where
+  Water Ball can be cast; OpenKore's shipped fields disagree with rAthena on
+  about 15% of the water cells of some maps.
 - Arena mechanics (lab values at the top of `npc/zero/arenas.txt`, since Zero
   publishes none): the GTB lays 3 Ancient Thief Bug Eggs around itself every
   20 s, and an egg alive 15 s later hatches into a Sewer Thief Bug. The Fallen
   Orc Hero has 5 Shaman's Flowers that return 5 s after being destroyed; each
   living flower gives it +10% ATK, DEF and MDEF and heals 0.5% of its HP every
-  5 s. Eggs and flowers take 1 damage per hit. GMs can read the live state with
+  5 s. Eggs and flowers take 1 damage per hit, but eggs take full magic damage
+  so Lord of Vermilion breaks them. GMs can read the live state with
   `@zarenainfo`.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
   `cmd.txt` and read `lab.log`.

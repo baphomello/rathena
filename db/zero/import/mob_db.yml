@@ -8,7 +8,10 @@
 # for Shaman's Flower (3903).
 # The Fallen Orc Hero's attack and the memorial minions (3972-3974, 3897,
 # 3898, 3903) follow Divine Pride: Attack and Attack2 are the midpoints of its
-# ATK and MATK ranges. Eggs and flowers take 1 damage per hit.
+# ATK and MATK ranges. Eggs and flowers take 1 damage per hit, except that
+# eggs take full magic damage: rAthena divides a plant's 1 damage by the hit
+# count of spells like Lord of Vermilion (-20) and deals 0, while Zero Global
+# players break the eggs with it.
 
 Header:
   Type: MOB_DB
@@ -169,7 +172,6 @@ Body:
     Ai: 06
     Modes:
       IgnoreMelee: true
-      IgnoreMagic: true
       IgnoreRanged: true
       IgnoreMisc: true
       KnockBackImmune: true
