@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -20,6 +21,8 @@ import time
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 LOCAL_CONFIG = pathlib.Path(__file__).with_name("local.json")
+ZERO_DB_IMPORTS = REPO / "db" / "zero" / "import"
+ZERO_SCRIPTS = REPO / "npc" / "zero"
 
 DB_NAME = "zero_lab"
 PORTS = {"db": 33358, "login": 26900, "char": 26121, "map": 25121}
@@ -136,10 +139,20 @@ def write_conf_imports(credentials):
                           "server_name: ZeroLab", "pincode_enabled: no"],
         "map_conf.txt": ["bind_ip: 127.0.0.1", "char_ip: 127.0.0.1", f"char_port: {PORTS['char']}",
                          "map_ip: 127.0.0.1", f"map_port: {PORTS['map']}",
-                         f"userid: {credentials['interserver_userid']}", f"passwd: {credentials['interserver_password']}"],
+                         f"userid: {credentials['interserver_userid']}", f"passwd: {credentials['interserver_password']}"]
+                        + [f"npc: {script.relative_to(REPO).as_posix()}" for script in sorted(ZERO_SCRIPTS.glob("*.txt"))],
     }
     for name, lines in files.items():
         (imports / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def mirror_zero_db_imports():
+    # rAthena reads several databases only from db/import/, which git ignores,
+    # so the tracked copies live in db/zero/import/ and are copied on start.
+    target = REPO / "db" / "import"
+    for source in sorted(ZERO_DB_IMPORTS.iterdir()):
+        if source.is_file():
+            shutil.copyfile(source, target / source.name)
 
 
 def init():
@@ -191,6 +204,7 @@ def up():
     if busy:
         sys.exit("Already listening: " + ", ".join(busy))
     write_conf_imports(credentials)
+    mirror_zero_db_imports()
     pids = {}
     process = Database(mariadb_bin, runtime_dir, credentials["root_password"]).start()
     if process is not None:
