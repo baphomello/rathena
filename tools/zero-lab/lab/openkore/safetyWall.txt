@@ -1,0 +1,16 @@
+# safetyWall settings for the Zero lab Wizard. Water cells only, since the
+# Wizard casts Water Ball. The lab server sends the Ancient Golden Thief Bug
+# as sprite 1086; Zero Global sends 3975.
+pattern kite
+footing water
+distance 2
+secondsBeforeExpiry 4
+level
+
+monster 1086 {
+	hits
+}
+
+monster 3975 {
+	hits
+}

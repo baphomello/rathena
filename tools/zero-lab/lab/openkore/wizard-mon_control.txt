@@ -1,0 +1,5 @@
+# Zero lab, ZeroWizard session. The lab server sends stand-in sprite IDs:
+# 1086 Ancient Golden Thief Bug, 1048 its eggs. OpenKore fights the boss; the
+# eggs are left to the Lord of Vermilion macro (gtb-eventMacros.txt).
+1086 1 0 0
+1048 -1 0 0

@@ -1,0 +1,14 @@
+# Zero lab: Lord of Vermilion on the Ancient Golden Thief Bug while its eggs
+# are around. The eggs spawn within 4 cells of the boss and the splash reaches
+# 6, so a cast on the boss breaks all of them and hits the boss too, while a
+# cast on one egg can miss the next.
+automacro gtbEggs {
+	MobNear /^Ancient Golden Thief Bu/
+	MobNearDist /^Ancient Thief Bug Egg/ <= 12
+	CurrentSP >= 100
+	exclusive 1
+	timeout 3
+	call {
+		do sl WZ_VERMILION &arg("$.MobNearLastPos", 1) &arg("$.MobNearLastPos", 2) 10
+	}
+}

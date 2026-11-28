@@ -2,7 +2,9 @@
 
 Each bot runs from <runtime_dir>/runs/<tag>-<who> with a copy of the account's
 control folder, the labcmd plugin (cmd.txt in, lab.log out) and the
-mvpTactician plugin. Monster control keeps lab bosses from making it teleport.
+safetyWall plugin. Monster control keeps lab bosses from making it teleport.
+tree_plugins copies plugins from the OpenKore tree (eventMacro), and files
+replaces files inside the run folder ({"control/mon_control.txt": source}).
 """
 import os, pathlib, re, shutil, subprocess, time
 import config
@@ -13,7 +15,7 @@ LAB_BOSSES = (1086, 1087, 1147, 1054, 1439, 1194)
 
 
 class Bot:
-    def __init__(self, who, tag, extra_cfg=""):
+    def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None):
         perl, tree = config.path("perl_root"), config.path("openkore_tree")
         self.name = who
         self.root = root = config.RUNS / f"{tag}-{who}"
@@ -21,8 +23,10 @@ class Bot:
             shutil.rmtree(root)
         (root / "plugins").mkdir(parents=True)
         shutil.copy(HELPERS / "labcmd.pl", root / "plugins" / "labcmd.pl")
-        shutil.copytree(config.path("plugin_repo"), root / "plugins" / "mvpTactician",
+        shutil.copytree(config.path("plugin_repo"), root / "plugins" / "safetyWall",
                         ignore=shutil.ignore_patterns(".git"))
+        for name in tree_plugins:
+            shutil.copytree(tree / "plugins" / name, root / "plugins" / name)
         control = root / "control"
         shutil.copytree(config.OPENKORE / f"control-{who}", control)
         shutil.copy(tree / "control" / "timeouts.txt", control / "timeouts.txt")
@@ -34,6 +38,8 @@ class Bot:
         (control / "config.txt").write_text(cfg, encoding="utf8")
         (control / "sys.txt").write_text("loadPlugins 1\nlocale en\n", encoding="utf8")
         (control / "mon_control.txt").write_text("".join(f"{m} -1 0 0\n" for m in LAB_BOSSES), encoding="utf8")
+        for target, source in (files or {}).items():
+            shutil.copy(source, root / target)
         env = os.environ.copy()
         env["PATH"] = os.pathsep.join([str(perl / "perl" / "bin"), str(perl / "c" / "bin"), env["PATH"]])
         env["LABCMD_DIR"] = str(root)

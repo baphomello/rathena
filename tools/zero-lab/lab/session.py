@@ -6,19 +6,29 @@ WinDivert-based redirection would need administrator rights, this does not.
 """
 import os, socket, subprocess, sys, time
 import config, zerolab
-from bots import Bot
+from bots import Bot, HELPERS
 
 XKORE = [
     "XKore 1", "XKore_port 2350", "XKore_listenIp 127.0.0.1", "XKore_injectDLL 1",
     "XKore_lookForProcess 1", "XKore_autoAttachIfOneExe 1", "XKore_exeName Ragnarok.exe",
     "XKore_bypassBotDetection 0",
 ]
-# The bot only watches while the player or a plugin fights: a boss hit must not
-# trigger a teleport or make it sit.
-PASSIVE = [
+# OpenKore fights with its own AI: Water Ball, and Quagmire on a boss that is
+# not standing in one. The safetyWall plugin keeps the walls and eventMacro
+# drops Lord of Vermilion on the Golden Thief Bug for its eggs. A boss hit
+# must not trigger a teleport or make the bot sit.
+FIGHT = [
     "teleportAuto_maxDmg 0", "teleportAuto_deadly 0", "teleportAuto_atkMiss 0", "teleportAuto_hp 0",
-    "sitAuto_hp_lower 0", "sitAuto_sp_lower 0", "attackAuto 0",
+    "sitAuto_hp_lower 0", "sitAuto_sp_lower 0",
+    "attackAuto 2", "attackUseWeapon 0", "attackDistance 8", "attackMaxDistance 9",
+    "attackSkillSlot WZ_QUAGMIRE {", "lvl 5", "dist 8", "maxDist 9", "target_whenNotGround Quagmire", "}",
+    "attackSkillSlot WZ_WATERBALL {", "lvl 5", "dist 8", "maxDist 9", "}",
 ]
+LAB_FILES = {
+    "control/mon_control.txt": "wizard-mon_control.txt",
+    "control/eventMacros.txt": "gtb-eventMacros.txt",
+    "plugins/safetyWall/safetyWall.txt": "safetyWall.txt",
+}
 
 
 def listening(port):
@@ -50,7 +60,8 @@ def main():
     if listening(2350):
         sys.exit("port 2350 is busy; another X-Kore 1 bot is running")
 
-    bot = Bot("wizard", "xk1", extra_cfg=";".join(XKORE + PASSIVE))
+    bot = Bot("wizard", "xk1", extra_cfg=";".join(XKORE + FIGHT), tree_plugins=("eventMacro",),
+              files={target: HELPERS / name for target, name in LAB_FILES.items()})
     wait_for(lambda: listening(2350), 60, "the X-Kore 1 server")
     config.AUTOLOGIN_LOG.unlink(missing_ok=True)
     env = dict(os.environ, __COMPAT_LAYER="RunAsInvoker")

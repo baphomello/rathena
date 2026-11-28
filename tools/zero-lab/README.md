@@ -1,7 +1,7 @@
 # Zero lab
 
 A local, offline rAthena instance used to develop and watch
-[openkore-mvpTactician](https://github.com/baphomello/openkore-mvpTactician)
+[openkore-safetyWall](https://github.com/baphomello/openkore-safetyWall)
 against Ragnarok Zero Global content. It runs beside any other rAthena on the
 machine: its own database, ports and credentials.
 
@@ -74,7 +74,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `autologin_dll`, `autologin_example` | stalkoreAutoLogin plugin and its example `.ini` |
 | `openkore_tree` | OpenKore checkout the bots run from |
 | `perl_root` | Perl 5.12 x86 folder with `perl/bin` and `c/bin` |
-| `plugin_repo` | openkore-mvpTactician checkout |
+| `plugin_repo` | openkore-safetyWall checkout |
 | `openkore_control_template` | OpenKore `config.txt` used for new control folders |
 
 | Command | Effect |
@@ -103,9 +103,14 @@ They read machine paths from a `lab` object in `local.json`:
   set's names and slots from `<runtime_dir>/openkore/zero_item_names.txt`.
 - AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
   a lab server restart.
-- The session bot stays passive (no attack, sit or teleport on damage) so the
-  player or a plugin fights. Inside the game, `@zarena gtb` opens the Prontera
-  Culvert arena and `@zarena gtb practice` spawns the boss at 10% HP.
+- The session bot fights with OpenKore's own AI (`FIGHT` in `session.py`:
+  Water Ball, and Quagmire on a boss not standing in one; no sit or teleport
+  on damage), the safetyWall plugin with `lab/openkore/safetyWall.txt` keeps
+  the walls, and eventMacro (`lab/openkore/gtb-eventMacros.txt`) casts Lord of
+  Vermilion on the Golden Thief Bug while its eggs are around.
+  `lab/openkore/wizard-mon_control.txt` makes OpenKore attack the boss and
+  leave the eggs to the macro. Inside the game, `@zarena gtb` opens the
+  Prontera Culvert arena and `@zarena gtb practice` spawns the boss at 10% HP.
   Arenas give no EXP, so fights keep the test character's level.
 - The arenas use the Zero Global memorial maps: `1@sewb2` (Prontera Culvert;
   the fight starts in its water room, where Water Ball can be cast) and
