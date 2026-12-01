@@ -1,7 +1,7 @@
 # Zero lab
 
 A local, offline rAthena instance used to develop and watch
-[openkore-safetyWall](https://github.com/baphomello/openkore-safetyWall)
+[Smarter Safety Wall](https://github.com/baphomello/openkore_smarterSafetyWall)
 against Ragnarok Zero Global content. It runs beside any other rAthena on the
 machine: its own database, ports and credentials.
 
@@ -74,7 +74,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `autologin_dll`, `autologin_example` | stalkoreAutoLogin plugin and its example `.ini` |
 | `openkore_tree` | OpenKore checkout the bots run from |
 | `perl_root` | Perl 5.12 x86 folder with `perl/bin` and `c/bin` |
-| `plugin_repo` | openkore-safetyWall checkout |
+| `plugin_repo` | Smarter Safety Wall checkout with `smarterSafetyWall.pl` and its sample settings |
 | `openkore_control_template` | OpenKore `config.txt` used for new control folders |
 
 | Command | Effect |
@@ -85,10 +85,48 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
 | `python tools/zero-lab/lab/gear.py` | Gives an offline ZeroWizard a moderate Zero equipment set, equipped, with a few affixes and a Vitata Card |
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
+| `python tools/zero-lab/lab/session.py --cistern` | Starts the visible Wizard with the Cisterna combat profile |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
 | `python tools/zero-lab/lab/arena_check.py gtb [--practice] [--hit 20] [--watch 30]` | The GM bot, ignored by monsters, enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss, `--watch` samples monsters and `@zarenainfo` |
 | `python tools/zero-lab/lab/sql.py "<statement>"` | Runs one SQL statement |
+
+### Cisterna das Comportas
+
+This original lab instance follows the Global memorial's documented flow:
+party registration, eggs that summon the boss, and a bonus chest for breaking
+the arena eggs before the boss dies. Normal and Hard use the same route. The
+egg count, their 3 HP, enemy stats, map layout and rewards are lab settings.
+[Global reference](https://ragnadex.com/en/memorial/prontera-culvert/).
+
+1. Form a party of one or more characters at Base Level 60 or above. The leader
+   speaks to **Mira da Cisterna** at `prontera (155, 195)`, picks **Normal** or
+   **Difícil**, and enters. Other members can enter through Mira.
+2. Destroy the five Thief Bug Eggs. Three Tunnel Thief Bugs and two Thief Bug
+   Sentries patrol the eastern galleries. The last egg opens the south gate
+   and summons the aggressive Sluice Golden Thief Bug about 30 cells farther in.
+3. Destroy the four arena eggs before killing the Golden Thief Bug to unlock
+   the bonus chest. The boss places telegraphed poison clouds. Hard doubles
+   the boss HP from 160,000 to 320,000 and casts poison more frequently.
+4. Claim the supply chest once per character (20 Blue Gemstones in Normal,
+   30 in Hard). The bonus chest gives 4 or 8 Seeds, respectively. Exit through
+   the supply chest or the guard at the entrance. The leader can close a run
+   by speaking to Mira. Runs last up to 30 minutes with a 10-minute idle limit
+   and can be restarted for repeated lab trials.
+
+The `--cistern` preset prepares Mystical Amplification 10 in Prontera. The
+server applies it for 300 seconds, and the OpenKore slot uses the same
+interval. The preset uses Napalm Vulcan 5 on eggs and gallery monsters.
+It casts Quagmire 5 when the boss is outside one. While the boss is in
+Quagmire, it opens with Storm Gust 10 and uses Water Ball 5 while Storm
+Gust is on cooldown. Water Ball uses the server's timing and can start
+while the Storm Gust field still deals damage. Both spells require enough
+Safety Wall coverage. The boss profile budgets 100 attack attempts per
+Safety Wall for the 330 Flee lab build.
+Running
+`zero_maps.py` prepares `prt_sewb2.fld2.gz` from rAthena's map cache so the bot
+and the server agree on water cells. The route uses a service corridor and
+the eastern flooded gallery of Prontera Culvert.
 
 - Run them with plain `python`, not `python -I`: they import their sibling modules.
 - The client copy is muted only when the source client is.
@@ -103,15 +141,21 @@ They read machine paths from a `lab` object in `local.json`:
   set's names and slots from `<runtime_dir>/openkore/zero_item_names.txt`.
 - AutoLogin gets the wizard's PIN and up to 20 attempts 10 s apart, enough for
   a lab server restart.
-- The session bot fights with OpenKore's own AI (`FIGHT` in `session.py`:
-  Water Ball, and Quagmire on a boss not standing in one; no sit or teleport
-  on damage), the safetyWall plugin with `lab/openkore/safetyWall.txt` keeps
-  the walls, and eventMacro (`lab/openkore/gtb-eventMacros.txt`) casts Lord of
-  Vermilion on the Golden Thief Bug while its eggs are around.
-  `lab/openkore/wizard-mon_control.txt` makes OpenKore attack the boss and
-  leave the eggs to the macro. Inside the game, `@zarena gtb` opens the
-  Prontera Culvert arena and `@zarena gtb practice` spawns the boss at 10% HP.
-  Arenas give no EXP, so fights keep the test character's level.
+- The standard session uses OpenKore's combat profile in `FIGHT` and installs
+  the wall profile in `control/smarterSafetyWall.txt`. Napalm Vulcan 5 targets
+  eggs and hatchlings first. Quagmire 5, Storm Gust 10, and Water Ball 5 handle
+  the boss. Mystical Amplification 10 is refreshed when its status expires,
+  including inside the arena. The water preference belongs to the boss's
+  placement profile.
+- `@zarena gtb` opens a fresh, full-health arena for the Ancient Golden Thief
+  Bug. From the south entrance at (139, 93), `move 147 73` approaches it through
+  the water room. `@zarenainfo` reports the spawned monster's ID, HP, and
+  element. Expect ID 3975, 1,200,000 HP, and Fire 2. The lab's physical attack
+  range with base attack is 771–1,091. Its Renewal magic formula gives 577–967.
+  The [Divine Pride reference](https://www.divine-pride.net/database/monster/3975)
+  lists 576–967 MATK. Add `practice` to start with 10% of the boss's HP.
+  Use `@zarena leave` to end the arena and return to the save point. Arenas
+  give no EXP.
 - The arenas use the Zero Global memorial maps: `1@sewb2` (Prontera Culvert;
   the fight starts in its water room, where Water Ball can be cast) and
   `1@ant01` (Ant Hell). The Orc arena stays on `2@orcs`, where the classic
@@ -127,7 +171,7 @@ They read machine paths from a `lab` object in `local.json`:
   Orc Hero has 5 Shaman's Flowers that return 5 s after being destroyed; each
   living flower gives it +10% ATK, DEF and MDEF and heals 0.5% of its HP every
   5 s. Eggs and flowers take 1 damage per hit, but eggs take full magic damage
-  so Lord of Vermilion breaks them. GMs can read the live state with
+  so Napalm Vulcan can break them. Players can read their own live arena with
   `@zarenainfo`.
 - Each bot runs in `<runtime_dir>/runs/<tag>-<who>`: write commands to
   `cmd.txt` and read `lab.log`.

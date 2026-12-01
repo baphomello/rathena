@@ -1,0 +1,30 @@
+automacro cisternEggs {
+	InMap prt_sewb2
+	MobNearDist /^Thief Bug Egg$/ <= 8
+	StatusInactiveHandle HW_NAPALMVULCAN_DELAY
+	exclusive 1
+	overrideAI 1
+	timeout 0.55
+	macro_delay 0
+	call {
+		$cisternEggsPending = 1
+		do conf attackSkillSlot_1_disabled 1
+		do conf attackSkillSlot_2_disabled 1
+		do conf attackSkillSlot_3_disabled 1
+		do eval AI::ai_skillUse('HW_NAPALMVULCAN', 5, 0, 0, \$monstersID[$.MobNearDistLastBinId]) if defined \$monstersID[$.MobNearDistLastBinId] && !AI::inQueue('skill_use')
+	}
+}
+
+automacro cisternResume {
+	MobNotNear /^Thief Bug Egg$/
+	VarValue $cisternEggsPending 1
+	exclusive 1
+	overrideAI 1
+	macro_delay 0
+	call {
+		$cisternEggsPending = 0
+		do conf attackSkillSlot_1_disabled 0
+		do conf attackSkillSlot_2_disabled 0
+		do conf attackSkillSlot_3_disabled 0
+	}
+}

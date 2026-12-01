@@ -37,3 +37,8 @@
 3898,Orc Zombie@NPC_CRITICALSLASH,attack,170,1,500,500,5000,no,target,always,0,,,,,,,
 3898,Orc Zombie@NPC_UNDEADATTACK,attack,347,1,2000,0,5000,yes,target,always,0,,,,,,,
 3898,Orc Zombie@TF_POISON,attack,52,3,500,800,5000,no,target,always,0,,,,,,,
+
+// Cisterna das Comportas: purple poison patches are telegraphed around the target.
+31983,Sluice Golden Thief Bug@AS_VENOMDUST,attack,140,1,10000,700,14000,no,target,always,0,,,,,,,
+31984,Sluice Golden Thief Bug@AS_VENOMDUST,attack,140,2,10000,700,9500,no,target,always,0,,,,,,,
+31984,Sluice Golden Thief Bug@AS_VENOMDUST,chase,140,2,3500,700,9500,no,target,always,0,,,,,,,

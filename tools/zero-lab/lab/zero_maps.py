@@ -10,6 +10,9 @@ Each map in zerolab.ZERO_MAPS is read from the Zero client's GRF and becomes:
 - its .gat, .gnd and .rsw in the client overlay (client.py calls
   client_files); their textures and models already exist in the lab client.
 
+The original cistern encounter uses the server's Prontera Culvert terrain. Its OpenKore
+field is generated from the server cache so Water Ball sees the same water.
+
 The server and OpenKore get water from the same rule, rAthena's mapcache one:
 a walkable cell whose bottom-left corner lies below the RSW water level is
 water. OpenKore's shipped fields use another rule and disagree with rAthena
@@ -57,6 +60,18 @@ def map_cache(maps):
     return struct.pack("<IHH", 8 + len(body), len(maps), 0) + body
 
 
+def cells_from_cache(path, name):
+    data = path.read_bytes()
+    offset = 8
+    for _ in range(struct.unpack_from("<H", data, 4)[0]):
+        raw_name, width, height, size = struct.unpack_from("<12shhi", data, offset)
+        offset += 20
+        if raw_name.rstrip(b"\0") == name.encode("ascii"):
+            return width, height, zlib.decompress(data[offset:offset + size])
+        offset += size
+    raise ValueError(f"{name} is missing from {path}")
+
+
 def field(width, height, types):
     return gzip.compress(struct.pack("<HH", width, height) + bytes(FIELD_TILES.get(t, 0) for t in types), mtime=0)
 
@@ -81,6 +96,17 @@ def write_if_changed(path, data):
         path.write_bytes(data)
 
 
+def write_cistern_field():
+    # The bundled OpenKore field can be a hard link. Replace the runtime copy.
+    name = "prt_sewb2"
+    path = FIELDS / f"{name}.fld2.gz"
+    data = field(*cells_from_cache(zerolab.REPO / "db" / "map_cache.dat", name))
+    if not path.exists() or path.read_bytes() != data:
+        staged = path.with_suffix(".gz.tmp")
+        staged.write_bytes(data)
+        staged.replace(path)
+
+
 def main():
     grf = Grf(config.path("zero_global_grf"))
     maps = {name: cells(grf.read(f"data\\{name}.gat"), grf.read(f"data\\{name}.rsw")) for name in zerolab.ZERO_MAPS}
@@ -90,6 +116,7 @@ def main():
     for name, (width, height, types) in maps.items():
         write_if_changed(FIELDS / f"{name}.fld2.gz", field(width, height, types))
         print(f"{name}: {width}x{height}, {types.count(GAT_WATER)} water cells")
+    write_cistern_field()
 
 
 if __name__ == "__main__":

@@ -1,9 +1,8 @@
 # Zero lab arenas: private copies of the Zero Global memorial maps (1@sewb2 and
 # 1@ant01 come from the Zero client through lab/zero_maps.py). NoNpc keeps any
 # original instance scripts (and the monsters they spawn) out, so a single boss
-# fight can be measured without interference. Entry cells sit 8 cells from the
-# boss inside the most open area of each map; the culvert one is the water room,
-# where Water Ball can be cast.
+# fight can be measured without interference. The culvert starts south of
+# the boss so the character can approach before fighting in the water room.
 
 Header:
   Type: INSTANCE_DB
@@ -17,8 +16,8 @@ Body:
     NoNpc: true
     Enter:
       Map: 1@sewb2
-      X: 140
-      Y: 68
+      X: 139
+      Y: 93
   - Id: 9002
     Name: "Zero Lab: Orc's Memory"
     TimeLimit: 3600
@@ -37,3 +36,12 @@ Body:
       Map: 1@ant01
       X: 192
       Y: 228
+
+  - Id: 9004
+    Name: "Zero Lab: Cisterna das Comportas"
+    TimeLimit: 1800
+    IdleTimeOut: 600
+    Enter:
+      Map: prt_sewb2
+      X: 180
+      Y: 114

@@ -16,3 +16,14 @@ Body:
     Sprite: THIEF_BUG
   - Mob: MD_THIEF_BUG_EGG
     Sprite: THIEF_BUG_EGG
+
+  - Mob: LAB_CISTERN_EGG
+    Sprite: THIEF_BUG_EGG
+  - Mob: LAB_CISTERN_CRAWLER
+    Sprite: THIEF_BUG
+  - Mob: LAB_CISTERN_GUARD
+    Sprite: THIEF_BUG__
+  - Mob: LAB_SLUICE_GOLDEN_BUG
+    Sprite: GOLDEN_BUG
+  - Mob: LAB_SLUICE_BUG_HARD
+    Sprite: GOLDEN_BUG

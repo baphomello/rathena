@@ -1,0 +1,195 @@
+// Zero Lab: original party memorial in the eastern galleries of Prontera Culvert.
+prontera,155,195,4	script	Mira da Cisterna#Cisterna	4_F_01,{
+	mes "[Mira da Cisterna]";
+	if (!getcharid(1)) {
+		mes "Organize um grupo para entrar. Seu grupo pode ter apenas voce.";
+		close;
+	}
+	if (BaseLevel < 60) {
+		mes "A cisterna exige nivel base 60.";
+		close;
+	}
+
+	.@name$ = "Zero Lab: Cisterna das Comportas";
+	.@id = instance_id(IM_PARTY);
+	if (.@id) {
+		if (instance_live_info(ILI_NAME, .@id) != .@name$) {
+			mes "Seu grupo ja reservou outra instancia.";
+			close;
+		}
+		mes "A expedicao do seu grupo ainda esta aberta.";
+		switch (select("Entrar:" + (is_party_leader() ? "Encerrar expedicao:" : "") + "Voltar")) {
+		case 1:
+			break;
+		case 2:
+			if (is_party_leader()) {
+				mes "O grupo perdera o progresso e as recompensas ainda na cisterna.";
+				if (select("Manter a expedicao:Encerrar agora") == 2) {
+					instance_destroy .@id;
+					mes "Expedicao encerrada.";
+				}
+			}
+			close;
+		default:
+			close;
+		}
+	} else {
+		if (!is_party_leader()) {
+			mes "O lider precisa escolher a dificuldade da expedicao.";
+			close;
+		}
+		mes "Quebre os ovos nas galerias para abrir a comporta.";
+		mes "Se eliminar os ovos da arena antes do chefe, havera uma segunda recompensa.";
+		.@mode = select("Normal:Dificil:Voltar");
+		if (.@mode == 3)
+			close;
+		.@id = instance_create(.@name$);
+		if (.@id <= 0) {
+			mes "Nao foi possivel reservar a cisterna. Tente novamente.";
+			close;
+		}
+		set getinstancevar('hard, .@id), .@mode == 2;
+	}
+
+	close2;
+	if (instance_enter(.@name$) != IE_OK)
+		dispbottom "A cisterna ainda esta sendo preparada. Fale com Mira para entrar.";
+	end;
+}
+
+prt_sewb2,181,114,4	script(DISABLED)	Vigia das Comportas#CisternaCtl	4_M_03,{
+	if (!instance_id())
+		end;
+	mes "[Vigia das Comportas]";
+	if ('phase == 0)
+		mes "Ovos nas galerias: " + mobcount('map$, instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnGalleryEgg") + ".";
+	else if ('phase == 1)
+		mes "A comporta esta aberta. Siga a galeria alagada para o sul.";
+	else
+		mes "Recolha as recompensas na arena antes de encerrar.";
+	if (select("Continuar na cisterna:Sair para Prontera") == 1)
+		close;
+	close2;
+	warp "prontera",154,195;
+	end;
+
+OnInstanceInit:
+	if ('map$ != "")
+		end;
+	'map$ = instance_mapname("prt_sewb2");
+	'gate$ = "CisternaGate" + instance_id();
+	.@npc$ = instance_npcname("Vigia das Comportas#CisternaCtl");
+	setmapflag 'map$, MF_NOTELEPORT;
+	setmapflag 'map$, MF_NOMEMO;
+	setmapflagnosave 'map$, "prontera",154,195;
+	setmapflag 'map$, MF_NOBASEEXP;
+	setmapflag 'map$, MF_NOJOBEXP;
+
+	// Cap the four open ends leading out of the eastern galleries.
+	setcell 'map$,135,129,185,129,CELL_WALKABLE,0;
+	setcell 'map$,135,53,185,53,CELL_WALKABLE,0;
+	setcell 'map$,174,111,185,111,CELL_WALKABLE,0;
+	setcell 'map$,135,77,144,77,CELL_WALKABLE,0;
+	// A blocked water cell has no GAT type the client can render.
+	setcell 'map$,151,89,160,89,CELL_WATER,0;
+	setwall 'map$,151,89,10,DIR_EAST,0,'gate$;
+
+	enablenpc .@npc$;
+	disablenpc instance_npcname("Suprimentos da Cisterna#CisternaChest");
+	disablenpc instance_npcname("Reserva da Cisterna#CisternaBonus");
+
+	// The service corridor bends west into the flooded gallery.
+	setarray .@x[0],179,175,157,155,157;
+	setarray .@y[0],118,123,118,105,97;
+	for (.@i = 0; .@i < getarraysize(.@x); ++.@i)
+		monster 'map$,.@x[.@i],.@y[.@i],"--ja--",31980,1,.@npc$ + "::OnGalleryEgg";
+
+	monster 'map$,179,120,"--ja--",31981,1;
+	monster 'map$,158,116,"--ja--",31981,1;
+	monster 'map$,155,99,"--ja--",31981,1;
+	monster 'map$,159,116,"--ja--",31982,1;
+	monster 'map$,156,96,"--ja--",31982,1;
+	end;
+
+OnGalleryEgg:
+	.@npc$ = instance_npcname("Vigia das Comportas#CisternaCtl");
+	.@left = mobcount('map$, .@npc$ + "::OnGalleryEgg");
+	if (.@left > 0) {
+		mapannounce 'map$, "Ovos nas galerias restantes: " + .@left + ".", bc_map;
+		end;
+	}
+	if ('phase)
+		end;
+	'phase = 1;
+	monster 'map$,155,80,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
+	monster 'map$,156,77,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
+	monster 'map$,153,73,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
+	monster 'map$,150,70,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
+	monster 'map$,153,67,"--ja--",('hard ? 31984 : 31983),1,.@npc$ + "::OnBossDead";
+	delwall 'gate$;
+	mapannounce 'map$, "Comporta aberta. O Golden Thief Bug despertou!", bc_map;
+	end;
+
+OnArenaEgg:
+	if ('phase == 1 && !mobcount('map$, instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnArenaEgg"))
+		mapannounce 'map$, "Ovos da arena destruidos. A reserva sera liberada na vitoria.", bc_map;
+	end;
+
+OnBossDead:
+	if ('phase != 1)
+		end;
+	'phase = 2;
+	.@eggs$ = instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnArenaEgg";
+	'bonus = !mobcount('map$, .@eggs$);
+	killmonster 'map$, .@eggs$;
+	enablenpc instance_npcname("Suprimentos da Cisterna#CisternaChest");
+	if ('bonus)
+		enablenpc instance_npcname("Reserva da Cisterna#CisternaBonus");
+	mapannounce 'map$, "Golden Thief Bug derrotado. " + ('bonus ? "Dois baus disponiveis." : "Bau principal disponivel."), bc_map;
+	end;
+
+OnInstanceDestroy:
+	if (checkwall('gate$))
+		delwall 'gate$;
+	end;
+}
+
+prt_sewb2,155,65,4	script(DISABLED)	Suprimentos da Cisterna#CisternaChest	4_TREASURE_BOX,{
+	if (!instance_id() || 'phase != 2)
+		end;
+	mes "[Suprimentos da Cisterna]";
+	switch (select("Recolher suprimentos:Sair para Prontera:Voltar")) {
+	case 1:
+		callfunc "F_CisternaReward", 717, ('hard ? 30 : 20), 0;
+		close;
+	case 2:
+		close2;
+		warp "prontera",154,195;
+		end;
+	}
+	close;
+}
+
+prt_sewb2,157,66,4	script(DISABLED)	Reserva da Cisterna#CisternaBonus	4_TREASURE_BOX,{
+	if (!instance_id() || 'phase != 2 || !'bonus)
+		end;
+	mes "[Reserva da Cisterna]";
+	callfunc "F_CisternaReward", 608, ('hard ? 8 : 4), 1;
+	close;
+}
+
+function	script	F_CisternaReward	{
+	.@key$ = "'cisternaReward" + getarg(2) + "_" + getcharid(0);
+	if (getd(.@key$)) {
+		mes "Voce ja recolheu este bau nesta expedicao.";
+		return;
+	}
+	if (!checkweight(getarg(0),getarg(1))) {
+		mes "Libere espaco e peso na mochila e tente de novo.";
+		return;
+	}
+	setd .@key$, 1;
+	getitem getarg(0),getarg(1);
+	mes "Suprimentos entregues.";
+	return;
+}

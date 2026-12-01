@@ -2,7 +2,8 @@
 
 Each bot runs from <runtime_dir>/runs/<tag>-<who> with a copy of the account's
 control folder, the labcmd plugin (cmd.txt in, lab.log out) and the
-safetyWall plugin. Monster control keeps lab bosses from making it teleport.
+Smarter Safety Wall plugin. Monster control keeps lab bosses from making it
+teleport.
 tree_plugins copies plugins from the OpenKore tree (eventMacro), and files
 replaces files inside the run folder ({"control/mon_control.txt": source}).
 """
@@ -10,6 +11,8 @@ import os, pathlib, re, shutil, subprocess, time
 import config
 
 HELPERS = pathlib.Path(__file__).parent / "openkore"
+SAFETY_WALL = "smarterSafetyWall"
+SAFETY_WALL_SETTINGS = f"control/{SAFETY_WALL}.txt"
 NO_WINDOW = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
 LAB_BOSSES = (1086, 1087, 1147, 1054, 1439, 1194)
 
@@ -17,13 +20,17 @@ LAB_BOSSES = (1086, 1087, 1147, 1054, 1439, 1194)
 class Bot:
     def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None):
         perl, tree = config.path("perl_root"), config.path("openkore_tree")
+        plugin_repo = config.path("plugin_repo")
+        for name in (f"{SAFETY_WALL}.pl", f"{SAFETY_WALL}.example.txt"):
+            if not (plugin_repo / name).is_file():
+                raise RuntimeError(f"Smarter Safety Wall checkout is missing {plugin_repo / name}")
         self.name = who
         self.root = root = config.RUNS / f"{tag}-{who}"
         if root.exists():
             shutil.rmtree(root)
         (root / "plugins").mkdir(parents=True)
         shutil.copy(HELPERS / "labcmd.pl", root / "plugins" / "labcmd.pl")
-        shutil.copytree(config.path("plugin_repo"), root / "plugins" / "safetyWall",
+        shutil.copytree(plugin_repo, root / "plugins" / SAFETY_WALL,
                         ignore=shutil.ignore_patterns(".git"))
         for name in tree_plugins:
             shutil.copytree(tree / "plugins" / name, root / "plugins" / name)

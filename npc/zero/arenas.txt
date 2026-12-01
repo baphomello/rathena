@@ -25,7 +25,7 @@
 	end;
 OnInit:
 	bindatcmd "zarena", strnpcinfo(3) + "::OnCommand", 0, 99;
-	bindatcmd "zarenainfo", strnpcinfo(3) + "::OnInfo", 99, 99;
+	bindatcmd "zarenainfo", strnpcinfo(3) + "::OnInfo", 0, 99;
 	setarray .keys$, "gtb", "orc", "maya";
 	setarray .instances$, "Zero Lab: Prontera Culvert", "Zero Lab: Orc's Memory", "Zero Lab: Ant Hell";
 	setarray .maps$, "1@sewb2", "2@orcs", "1@ant01";
@@ -49,12 +49,24 @@ OnInit:
 	.flowerHealInterval = 5;
 	end;
 OnCommand:
+	if (.@atcmd_parameters$[0] == "leave") {
+		if (!@zarena_instance || instance_id(IM_CHAR) != @zarena_instance) {
+			message strcharinfo(0), "No active Zero lab arena.";
+			end;
+		}
+		deltimer strnpcinfo(3) + "::OnArenaTick";
+		callsub L_Cleanup;
+		.@leaving = @zarena_instance;
+		@zarena_instance = 0;
+		instance_destroy .@leaving;
+		end;
+	}
 	.@count = getarraysize(.keys$);
 	for (.@i = 0; .@i < .@count; .@i++)
 		if (.keys$[.@i] == .@atcmd_parameters$[0])
 			break;
 	if (.@i == .@count) {
-		message strcharinfo(0), "Usage: @zarena <gtb|orc|maya> [practice]";
+		message strcharinfo(0), "Usage: @zarena <gtb|orc|maya> [practice] or @zarena leave";
 		end;
 	}
 	.@practice = (.@atcmd_parameters$[1] == "practice");
@@ -72,12 +84,14 @@ OnCommand:
 		message strcharinfo(0), "Could not enter the arena.";
 		end;
 	}
+	@zarena_instance = .@instance;
 	@zarena_map$ = instance_mapname(.maps$[.@i], .@instance);
 	// Test characters keep the level they were built for.
 	setmapflag @zarena_map$, MF_NOBASEEXP;
 	setmapflag @zarena_map$, MF_NOJOBEXP;
 	monster @zarena_map$, .bossX[.@i], .bossY[.@i], "--ja--", .bosses[.@i], 1;
 	@zarena_boss = $@mobid[0];
+	@zarena_class = .bosses[.@i];
 	// Only HP goes down: lowering UMOB_MAXHP leaves HP at the old maximum,
 	// because status_set_maxhp subtracts the two maximums as unsigned.
 	if (.@practice)
@@ -100,7 +114,7 @@ OnInfo:
 	.@eggs = 0;
 	for (.@k = 0; .@k < getarraysize(@zarena_eggs); .@k++)
 		.@eggs += unitexists(@zarena_eggs[.@k]);
-	message strcharinfo(0), "ARENA hp=" + .@boss[UMOB_HP] + "/" + .@boss[UMOB_MAXHP] + " atk=" + .@boss[UMOB_ATKMIN] + "-" + .@boss[UMOB_ATKMAX] + " matk=" + .@boss[UMOB_MATKMIN] + "-" + .@boss[UMOB_MATKMAX] + " def=" + .@boss[UMOB_DEF] + " mdef=" + .@boss[UMOB_MDEF] + " atkbuff=" + (@zarena_flowers_alive * .flowerBuff) + "% flowers=" + @zarena_flowers_alive + " eggs=" + .@eggs;
+	message strcharinfo(0), "ARENA hp=" + .@boss[UMOB_HP] + "/" + .@boss[UMOB_MAXHP] + " atk=" + .@boss[UMOB_ATKMIN] + "-" + .@boss[UMOB_ATKMAX] + " matk=" + .@boss[UMOB_MATKMIN] + "-" + .@boss[UMOB_MATKMAX] + " def=" + .@boss[UMOB_DEF] + " mdef=" + .@boss[UMOB_MDEF] + " atkbuff=" + (@zarena_flowers_alive * .flowerBuff) + "% flowers=" + @zarena_flowers_alive + " eggs=" + .@eggs + " class=" + @zarena_class + " element=" + .@boss[UMOB_ELETYPE] + ":" + .@boss[UMOB_ELELEVEL];
 	end;
 
 OnArenaTick:

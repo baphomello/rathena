@@ -6,6 +6,8 @@
 # Neither memorial boss copies the classic boss's 10% damage taken: Divine
 # Pride lists no damage attribute for 3975 or 3901, while it does list one
 # for Shaman's Flower (3903).
+# The ancient Golden Thief Bug uses Divine Pride 3975: 1,200,000 HP and
+# Fire 2. Renewal expands raw ATK 800 to 640-960 plus base ATK (131).
 # The Fallen Orc Hero's attack and the memorial minions (3972-3974, 3897,
 # 3898, 3903) follow Divine Pride: Attack and Attack2 are the midpoints of its
 # ATK and MATK ranges. Eggs and flowers take 1 damage per hit, except that
@@ -26,8 +28,8 @@ Body:
     BaseExp: 102060
     JobExp: 77760
     MvpExp: 51030
-    Attack: 952
-    Attack2: 843
+    Attack: 800
+    Attack2: 650
     Defense: 159
     MagicDefense: 81
     Str: 71
@@ -42,7 +44,7 @@ Body:
     Size: Large
     Race: Insect
     Element: Fire
-    ElementLevel: 1
+    ElementLevel: 2
     WalkSpeed: 100
     AttackDelay: 768
     AttackMotion: 768
@@ -51,6 +53,7 @@ Body:
     Ai: 07
     Class: Boss
     Modes:
+      Aggressive: true
       Mvp: true
   - Id: 3901
     AegisName: MD_FALLEN_ORK_HERO
@@ -263,3 +266,110 @@ Body:
       IgnoreMagic: true
       IgnoreRanged: true
       IgnoreMisc: true
+
+  - Id: 31980
+    AegisName: LAB_CISTERN_EGG
+    Name: Thief Bug Egg
+    Level: 60
+    Hp: 3
+    Size: Small
+    Race: Insect
+    Element: Dark
+    Ai: 06
+  - Id: 31981
+    AegisName: LAB_CISTERN_CRAWLER
+    Name: Tunnel Thief Bug
+    Level: 56
+    Hp: 2800
+    Attack: 245
+    Attack2: 85
+    Defense: 24
+    Dex: 72
+    AttackRange: 1
+    ChaseRange: 10
+    Size: Small
+    Race: Insect
+    Element: Neutral
+    ElementLevel: 3
+    WalkSpeed: 155
+    AttackDelay: 820
+    AttackMotion: 500
+    Ai: 04
+  - Id: 31982
+    AegisName: LAB_CISTERN_GUARD
+    Name: Thief Bug Sentry
+    Level: 58
+    Hp: 7600
+    Attack: 420
+    Attack2: 160
+    Defense: 70
+    Dex: 90
+    AttackRange: 1
+    ChaseRange: 10
+    Size: Medium
+    Race: Insect
+    Element: Dark
+    WalkSpeed: 180
+    AttackDelay: 1060
+    AttackMotion: 620
+    Ai: 04
+  - Id: 31983
+    AegisName: LAB_SLUICE_GOLDEN_BUG
+    Name: Sluice Golden Thief Bug
+    Level: 63
+    Hp: 160000
+    Attack: 820
+    Attack2: 490
+    Defense: 115
+    MagicDefense: 46
+    Str: 74
+    Agi: 65
+    Vit: 67
+    Int: 45
+    Dex: 139
+    Luk: 40
+    AttackRange: 1
+    SkillRange: 9
+    ChaseRange: 14
+    Size: Large
+    Race: Insect
+    Element: Fire
+    ElementLevel: 1
+    WalkSpeed: 125
+    AttackDelay: 820
+    AttackMotion: 700
+    Ai: 21
+    Class: Boss
+    Modes:
+      Mvp: true
+      NoRandomWalk: true
+  - Id: 31984
+    AegisName: LAB_SLUICE_BUG_HARD
+    Name: Sluice Golden Thief Bug
+    Level: 67
+    Hp: 320000
+    Attack: 1070
+    Attack2: 670
+    Defense: 140
+    MagicDefense: 62
+    Str: 85
+    Agi: 75
+    Vit: 80
+    Int: 56
+    Dex: 157
+    Luk: 50
+    AttackRange: 1
+    SkillRange: 9
+    ChaseRange: 14
+    Size: Large
+    Race: Insect
+    Element: Fire
+    ElementLevel: 1
+    WalkSpeed: 115
+    AttackDelay: 720
+    AttackMotion: 620
+    Ai: 21
+    Class: Boss
+    Modes:
+      Mvp: true
+      NoRandomWalk: true

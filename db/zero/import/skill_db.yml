@@ -40,6 +40,7 @@ Body:
     Cooldown: 0
   - Id: 366
     Name: HW_MAGICPOWER
+    Duration1: 300000
     CastTime:
       - Level: 1
         Time: 700

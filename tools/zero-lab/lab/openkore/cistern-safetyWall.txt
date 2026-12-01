@@ -1,0 +1,13 @@
+pattern around
+footing water
+distance 6
+level 10
+guard WZ_WATERBALL, WZ_STORMGUST
+
+# Both difficulties use the classic Golden Thief Bug view ID.
+# The 330 Flee lab build uses a conservative budget of 100 attack attempts.
+monster 1086 {
+	pattern around
+	preferWater 1
+	hits 100
+}
