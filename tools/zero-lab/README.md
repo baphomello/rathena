@@ -102,13 +102,16 @@ rewards are lab settings. [Official Zero reference](https://roz.gnjoy.com/news/u
    leaves Prontera through the west gate and speaks to **Mira da Cisterna**
    at `prt_fild05 (351, 205)`. The leader picks **Normal** or **Difícil**.
    Other members can enter through Mira. Everyone arrives at `(20, 19)`.
-   The guard at `(21, 19)` reports progress, leads to the galleries, and
-   offers a return to Mira.
-2. Destroy the four Thief Bug Eggs in the entrance and speak to the guard
-   to open the service passage. The other 18 eggs have fixed positions in
-   the service corridor and flooded gallery. Three Tunnel Thief Bugs and
-   two Thief Bug Sentries patrol the route. The last egg opens the south
-   gate and spawns the aggressive Sluice Golden Thief Bug at `(153, 67)`.
+   The guard at `(21, 19)` reports progress and offers a return to Mira.
+2. Walk north through the west gallery and take the portal at `(19, 175)`.
+   In the central gallery, follow the east branch south to the egg at
+   `(100, 27)`, then backtrack north to the portal at `(100, 176)`.
+   Both internal portals work in both directions. There are seven fixed
+   eggs in the west, seven in the center, and eight in the east. Three
+   Tunnel Thief Bugs and two Thief Bug Sentries patrol the galleries.
+   Leave **Ovo da Camara** at `(151, 69)` alive, clear the rest of the
+   eastern gallery, then return to break it as egg 22. The aggressive
+   Sluice Golden Thief Bug spawns at `(153, 67)` as soon as the last egg dies.
 3. The fight starts with four arena eggs. The boss lays up to three more
    every 20 seconds on free cells near its current position and places
    telegraphed poison clouds. The arena must be clear of eggs when the boss
@@ -120,9 +123,17 @@ rewards are lab settings. [Official Zero reference](https://roz.gnjoy.com/news/u
    by speaking to Mira. Runs last up to 30 minutes with a 10-minute idle limit
    and can be restarted for repeated lab trials.
 
-The `--cistern` preset prepares Mystical Amplification 10 in Prontera. The
+The `--cistern` preset leaves the named chamber egg for the player to break
+manually. It prepares Mystical Amplification 10 in Prontera. The
 server applies it for 300 seconds, and the OpenKore slot uses the same
-interval. The preset uses Napalm Vulcan 5 on eggs and gallery monsters.
+interval. OpenKore renews Energy Coat when it is inactive and uses Heal 1
+from the Vitata Card below 85% HP when SP is above 35%. Yggdrasil Seeds remain
+available below 55% HP or 28% SP.
+The preset uses Napalm Vulcan 5 on eggs and gallery monsters. Its
+`mon_control.txt` lets OpenKore switch to the higher-priority eggs as
+soon as they appear, including while the boss is attacking. Target
+selection is limited to nine cells to match the cast range used by this
+profile. An egg farther away can be picked up after the next wall move.
 It casts Quagmire 5 when the boss is outside one. While the boss is in
 Quagmire, it opens with Storm Gust 10 and uses Water Ball 5 while Storm
 Gust is on cooldown. Water Ball uses the server's timing and can start

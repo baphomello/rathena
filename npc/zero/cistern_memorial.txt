@@ -1,4 +1,4 @@
-// Zero Lab: original party memorial in the eastern galleries of Prontera Culvert.
+// Zero Lab: original party memorial across the galleries of Prontera Culvert.
 prt_fild05,351,205,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 	mes "[Mira da Cisterna]";
 	if (!getcharid(1)) {
@@ -38,7 +38,7 @@ prt_fild05,351,205,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 			mes "O lider precisa escolher a dificuldade da expedicao.";
 			close;
 		}
-		mes "Quebre os 22 ovos nas galerias para abrir a comporta.";
+		mes "Quebre os 22 ovos nas galerias para despertar o Golden Thief Bug.";
 		mes "O chefe poe mais ovos durante a luta. Derrote-o com a arena limpa para ganhar a segunda recompensa.";
 		.@mode = select("Normal:Dificil:Voltar");
 		if (.@mode == 3)
@@ -52,7 +52,7 @@ prt_fild05,351,205,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 	}
 
 	close2;
-	if (instance_enter(.@name$,20,19) != IE_OK)
+	if (instance_enter(.@name$) != IE_OK)
 		dispbottom "A cisterna ainda esta sendo preparada. Fale com Mira para entrar.";
 	end;
 }
@@ -63,40 +63,26 @@ prt_sewb2,21,19,4	script(DISABLED)	Vigia das Comportas#CisternaCtl	4_M_03,{
 	mes "[Vigia das Comportas]";
 	if ('phase == 0) {
 		mes "Ovos restantes: " + callsub(L_OvosRestantes) + " de 22.";
-		.@vestibulo = mobcount('map$, strnpcinfo(3) + "::OnVestibuleEgg");
-		if (.@vestibulo)
-			mes "Ovos na entrada: " + .@vestibulo + ". Limpe a entrada para seguir.";
+		mes "Siga a pe pelos portais das galerias e confira os ramais antes de avancar.";
+		mes "Deixe o Ovo da Camara por ultimo para despertar o chefe ja perto dele.";
 	}
 	else if ('phase == 1)
-		mes "A comporta esta aberta. Ovos vivos na arena: " + mobcount('map$, strnpcinfo(3) + "::OnArenaEgg") + ".";
+		mes "O chefe despertou. Ovos vivos na arena: " + mobcount('map$, strnpcinfo(3) + "::OnArenaEgg") + ".";
 	else
 		mes "Recolha as recompensas na arena antes de encerrar.";
-	switch (select("Seguir para as galerias:Sair para o portao oeste:Voltar")) {
-	case 1:
-		if (.@vestibulo) {
-			mes "A passagem abre quando os ovos da entrada forem destruidos.";
-			close;
-		}
-		close2;
-		warp 'map$,180,114;
-		end;
-	case 2:
-		close2;
-		warp "prt_fild05",352,205;
-		end;
-	default:
+	if (select("Sair para o portao oeste:Voltar") != 1)
 		close;
-	}
+	close2;
+	warp "prt_fild05",352,205;
+	end;
 
 L_OvosRestantes:
-	.@npc$ = strnpcinfo(3);
-	return mobcount('map$, .@npc$ + "::OnVestibuleEgg") + mobcount('map$, .@npc$ + "::OnGalleryEgg");
+	return mobcount('map$, strnpcinfo(3) + "::OnGalleryEgg");
 
 OnInstanceInit:
 	if ('map$ != "")
 		end;
 	'map$ = instance_mapname("prt_sewb2");
-	'gate$ = "CisternaGate" + instance_id();
 	.@npc$ = instance_npcname("Vigia das Comportas#CisternaCtl");
 	setmapflag 'map$, MF_NOTELEPORT;
 	setmapflag 'map$, MF_NOMEMO;
@@ -104,39 +90,47 @@ OnInstanceInit:
 	setmapflag 'map$, MF_NOBASEEXP;
 	setmapflag 'map$, MF_NOJOBEXP;
 
-	// Cap the four open ends leading out of the eastern galleries.
-	setcell 'map$,135,129,185,129,CELL_WALKABLE,0;
-	setcell 'map$,135,53,185,53,CELL_WALKABLE,0;
-	setcell 'map$,174,111,185,111,CELL_WALKABLE,0;
-	setcell 'map$,135,77,144,77,CELL_WALKABLE,0;
-	// A blocked water cell has no GAT type the client can render.
-	setcell 'map$,151,89,160,89,CELL_WATER,0;
-	setwall 'map$,151,89,10,DIR_EAST,0,'gate$;
-
+	// Keep the internal culvert portals. Disable the two that leave this floor.
+	disablenpc instance_npcname("prts01-1");
+	disablenpc instance_npcname("prts03");
 	enablenpc .@npc$;
-	enablenpc instance_npcname("Passagem de Servico#CisternaGallery");
 	disablenpc instance_npcname("Suprimentos da Cisterna#CisternaChest");
 	disablenpc instance_npcname("Reserva da Cisterna#CisternaBonus");
 
-	monster 'map$,17,18,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
-	monster 'map$,23,18,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
-	monster 'map$,18,20,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
-	monster 'map$,23,20,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
+	.@eggs$ = .@npc$ + "::OnGalleryEgg";
+	// Western gallery.
+	monster 'map$,18,34,"--ja--",31980,1,.@eggs$;
+	monster 'map$,22,54,"--ja--",31980,1,.@eggs$;
+	monster 'map$,20,73,"--ja--",31980,1,.@eggs$;
+	monster 'map$,17,94,"--ja--",31980,1,.@eggs$;
+	monster 'map$,21,116,"--ja--",31980,1,.@eggs$;
+	monster 'map$,22,139,"--ja--",31980,1,.@eggs$;
+	monster 'map$,18,159,"--ja--",31980,1,.@eggs$;
+	// Central gallery, including the southern dead end.
+	monster 'map$,61,45,"--ja--",31980,1,.@eggs$;
+	monster 'map$,59,70,"--ja--",31980,1,.@eggs$;
+	monster 'map$,63,91,"--ja--",31980,1,.@eggs$;
+	monster 'map$,74,101,"--ja--",31980,1,.@eggs$;
+	monster 'map$,98,60,"--ja--",31980,1,.@eggs$;
+	monster 'map$,100,27,"--ja--",31980,1,.@eggs$;
+	monster 'map$,102,151,"--ja--",31980,1,.@eggs$;
+	// Eastern gallery and the egg players can save for the return to the chamber.
+	monster 'map$,138,43,"--ja--",31980,1,.@eggs$;
+	monster 'map$,142,55,"--ja--",31980,1,.@eggs$;
+	monster 'map$,154,98,"--ja--",31980,1,.@eggs$;
+	monster 'map$,157,116,"--ja--",31980,1,.@eggs$;
+	monster 'map$,177,122,"--ja--",31980,1,.@eggs$;
+	monster 'map$,179,145,"--ja--",31980,1,.@eggs$;
+	monster 'map$,174,157,"--ja--",31980,1,.@eggs$;
+	monster 'map$,151,69,"Ovo da Camara",31980,1,.@eggs$;
 
-	// The service corridor leads from the passage to the flooded gallery.
-	setarray .@x[0],180,176,181,179,175,171,168,165,162,157,156,153,155,157,155,153,155,158;
-	setarray .@y[0],115,116,118,121,124,122,124,122,124,124,118,116,112,109,105,102,94,91;
-	for (.@i = 0; .@i < getarraysize(.@x); ++.@i)
-		monster 'map$,.@x[.@i],.@y[.@i],"--ja--",31980,1,.@npc$ + "::OnGalleryEgg";
-
-	monster 'map$,179,120,"--ja--",31981,1;
-	monster 'map$,158,116,"--ja--",31981,1;
-	monster 'map$,155,99,"--ja--",31981,1;
-	monster 'map$,159,116,"--ja--",31982,1;
-	monster 'map$,156,96,"--ja--",31982,1;
+	monster 'map$,20,74,"--ja--",31981,1;
+	monster 'map$,60,72,"--ja--",31981,1;
+	monster 'map$,178,145,"--ja--",31981,1;
+	monster 'map$,100,131,"--ja--",31982,1;
+	monster 'map$,155,113,"--ja--",31982,1;
 	end;
 
-OnVestibuleEgg:
 OnGalleryEgg:
 	if ('phase)
 		end;
@@ -154,8 +148,7 @@ OnGalleryEgg:
 	monster 'map$,153,67,"--ja--",('hard ? 31984 : 31983),1,.@npc$ + "::OnBossDead";
 	'boss = $@mobid[0];
 	initnpctimer;
-	delwall 'gate$;
-	mapannounce 'map$, "Comporta aberta. O Golden Thief Bug despertou!", bc_map;
+	mapannounce 'map$, "O ultimo ovo foi destruido. O Golden Thief Bug despertou!", bc_map;
 	end;
 
 OnTimer20000:
@@ -207,19 +200,6 @@ OnBossDead:
 
 OnInstanceDestroy:
 	stopnpctimer;
-	if (checkwall('gate$))
-		delwall 'gate$;
-	end;
-}
-
-prt_sewb2,181,114,4	script(DISABLED)	Passagem de Servico#CisternaGallery	4_M_03,{
-	if (!instance_id())
-		end;
-	mes "[Passagem de Servico]";
-	if (select("Voltar ao vigia:Seguir pelas galerias") != 1)
-		close;
-	close2;
-	warp 'map$,20,19;
 	end;
 }
 

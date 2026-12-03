@@ -17,6 +17,12 @@ MAGIC_POWER = [
     "useSelf_skill HW_MAGICPOWER {", "lvl 10", "notWhileCasting 1",
     "whenStatusInactive EFST_MAGICPOWER, EFST_POSTDELAY", "timeout 3", "}",
 ]
+CISTERN_SUPPORT = [
+    "useSelf_skill MG_ENERGYCOAT {", "lvl 1", "notWhileCasting 1",
+    "whenStatusInactive EFST_ENERGYCOAT, EFST_POSTDELAY", "timeout 3", "}",
+    "useSelf_skill AL_HEAL {", "lvl 1", "noSmartHeal 1", "hp < 85%", "sp > 35%",
+    "notWhileCasting 1", "whenStatusInactive EFST_POSTDELAY", "timeout 2", "}",
+]
 
 # The ancient GTB uses database ID 3975 and can be sent as view ID 1086.
 # Prioritize the eggs and their hatchlings, then alternate boss attacks.
@@ -46,7 +52,7 @@ CISTERN_FIGHT = [
     "teleportAuto_maxDmg 0", "teleportAuto_deadly 0", "teleportAuto_atkMiss 0", "teleportAuto_hp 0",
     "sitAuto_hp_lower 0", "sitAuto_sp_lower 0",
     "attackAuto 2", "attackUseWeapon 0", "attackDistance 8", "attackMaxDistance 9",
-    "attackChangeTarget 1", "attackCanSnipe 1",
+    "attackChangeTarget 1", "attackCanSnipe 1", "attackRouteMaxPathDistance 9",
     "attackSkillSlot WZ_QUAGMIRE {", "lvl 5", "dist 8", "maxDist 9", "monsters 1086", "disabled 0",
     "notWhileCasting 1", "target_whenNotGround Quagmire", "whenStatusInactive WZ_QUAGMIRE_DELAY, EFST_POSTDELAY", "}",
     "attackSkillSlot WZ_STORMGUST {", "lvl 10", "dist 8", "maxDist 9", "monsters 1086", "disabled 0",
@@ -57,11 +63,10 @@ CISTERN_FIGHT = [
     "whenStatusInactive HW_NAPALMVULCAN_DELAY, EFST_POSTDELAY", "}",
     "useSelf_item 608 {", "hp < 55%", "timeout 0.3", "}",
     "useSelf_item 608 {", "sp < 28%", "timeout 0.3", "}",
-] + MAGIC_POWER
+] + MAGIC_POWER + CISTERN_SUPPORT
 CISTERN_FILES = {
     "control/mon_control.txt": "cistern-mon_control.txt",
     "control/priority.txt": "cistern-priority.txt",
-    "control/eventMacros.txt": "cistern-eventMacros.txt",
     SAFETY_WALL_SETTINGS: "cistern-safetyWall.txt",
 }
 
@@ -100,7 +105,7 @@ def main():
 
     fight, files = (CISTERN_FIGHT, CISTERN_FILES) if args.cistern else (FIGHT, LAB_FILES)
     bot = Bot("wizard", "xk1-cistern" if args.cistern else "xk1",
-              extra_cfg=";".join(XKORE + fight), tree_plugins=("eventMacro",),
+              extra_cfg=";".join(XKORE + fight), tree_plugins=() if args.cistern else ("eventMacro",),
               files={target: HELPERS / name for target, name in files.items()})
     wait_for(lambda: listening(2350), 60, "the X-Kore 1 server")
     config.AUTOLOGIN_LOG.unlink(missing_ok=True)

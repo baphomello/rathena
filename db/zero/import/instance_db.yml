@@ -43,5 +43,5 @@ Body:
     IdleTimeOut: 600
     Enter:
       Map: prt_sewb2
-      X: 180
-      Y: 114
+      X: 20
+      Y: 19
