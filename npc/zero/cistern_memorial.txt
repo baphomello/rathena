@@ -1,5 +1,5 @@
 // Zero Lab: original party memorial in the eastern galleries of Prontera Culvert.
-prontera,155,195,4	script	Mira da Cisterna#Cisterna	4_F_01,{
+prt_fild05,351,205,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 	mes "[Mira da Cisterna]";
 	if (!getcharid(1)) {
 		mes "Organize um grupo para entrar. Seu grupo pode ter apenas voce.";
@@ -38,8 +38,8 @@ prontera,155,195,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 			mes "O lider precisa escolher a dificuldade da expedicao.";
 			close;
 		}
-		mes "Quebre os ovos nas galerias para abrir a comporta.";
-		mes "Se eliminar os ovos da arena antes do chefe, havera uma segunda recompensa.";
+		mes "Quebre os 22 ovos nas galerias para abrir a comporta.";
+		mes "O chefe poe mais ovos durante a luta. Derrote-o com a arena limpa para ganhar a segunda recompensa.";
 		.@mode = select("Normal:Dificil:Voltar");
 		if (.@mode == 3)
 			close;
@@ -52,26 +52,45 @@ prontera,155,195,4	script	Mira da Cisterna#Cisterna	4_F_01,{
 	}
 
 	close2;
-	if (instance_enter(.@name$) != IE_OK)
+	if (instance_enter(.@name$,20,19) != IE_OK)
 		dispbottom "A cisterna ainda esta sendo preparada. Fale com Mira para entrar.";
 	end;
 }
 
-prt_sewb2,181,114,4	script(DISABLED)	Vigia das Comportas#CisternaCtl	4_M_03,{
+prt_sewb2,21,19,4	script(DISABLED)	Vigia das Comportas#CisternaCtl	4_M_03,{
 	if (!instance_id())
 		end;
 	mes "[Vigia das Comportas]";
-	if ('phase == 0)
-		mes "Ovos nas galerias: " + mobcount('map$, instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnGalleryEgg") + ".";
+	if ('phase == 0) {
+		mes "Ovos restantes: " + callsub(L_OvosRestantes) + " de 22.";
+		.@vestibulo = mobcount('map$, strnpcinfo(3) + "::OnVestibuleEgg");
+		if (.@vestibulo)
+			mes "Ovos na entrada: " + .@vestibulo + ". Limpe a entrada para seguir.";
+	}
 	else if ('phase == 1)
-		mes "A comporta esta aberta. Siga a galeria alagada para o sul.";
+		mes "A comporta esta aberta. Ovos vivos na arena: " + mobcount('map$, strnpcinfo(3) + "::OnArenaEgg") + ".";
 	else
 		mes "Recolha as recompensas na arena antes de encerrar.";
-	if (select("Continuar na cisterna:Sair para Prontera") == 1)
+	switch (select("Seguir para as galerias:Sair para o portao oeste:Voltar")) {
+	case 1:
+		if (.@vestibulo) {
+			mes "A passagem abre quando os ovos da entrada forem destruidos.";
+			close;
+		}
+		close2;
+		warp 'map$,180,114;
+		end;
+	case 2:
+		close2;
+		warp "prt_fild05",352,205;
+		end;
+	default:
 		close;
-	close2;
-	warp "prontera",154,195;
-	end;
+	}
+
+L_OvosRestantes:
+	.@npc$ = strnpcinfo(3);
+	return mobcount('map$, .@npc$ + "::OnVestibuleEgg") + mobcount('map$, .@npc$ + "::OnGalleryEgg");
 
 OnInstanceInit:
 	if ('map$ != "")
@@ -81,7 +100,7 @@ OnInstanceInit:
 	.@npc$ = instance_npcname("Vigia das Comportas#CisternaCtl");
 	setmapflag 'map$, MF_NOTELEPORT;
 	setmapflag 'map$, MF_NOMEMO;
-	setmapflagnosave 'map$, "prontera",154,195;
+	setmapflagnosave 'map$, "prt_fild05",352,205;
 	setmapflag 'map$, MF_NOBASEEXP;
 	setmapflag 'map$, MF_NOJOBEXP;
 
@@ -95,12 +114,18 @@ OnInstanceInit:
 	setwall 'map$,151,89,10,DIR_EAST,0,'gate$;
 
 	enablenpc .@npc$;
+	enablenpc instance_npcname("Passagem de Servico#CisternaGallery");
 	disablenpc instance_npcname("Suprimentos da Cisterna#CisternaChest");
 	disablenpc instance_npcname("Reserva da Cisterna#CisternaBonus");
 
-	// The service corridor bends west into the flooded gallery.
-	setarray .@x[0],179,175,157,155,157;
-	setarray .@y[0],118,123,118,105,97;
+	monster 'map$,17,18,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
+	monster 'map$,23,18,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
+	monster 'map$,18,20,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
+	monster 'map$,23,20,"--ja--",31980,1,.@npc$ + "::OnVestibuleEgg";
+
+	// The service corridor leads from the passage to the flooded gallery.
+	setarray .@x[0],180,176,181,179,175,171,168,165,162,157,156,153,155,157,155,153,155,158;
+	setarray .@y[0],115,116,118,121,124,122,124,122,124,124,118,116,112,109,105,102,94,91;
 	for (.@i = 0; .@i < getarraysize(.@x); ++.@i)
 		monster 'map$,.@x[.@i],.@y[.@i],"--ja--",31980,1,.@npc$ + "::OnGalleryEgg";
 
@@ -111,34 +136,66 @@ OnInstanceInit:
 	monster 'map$,156,96,"--ja--",31982,1;
 	end;
 
+OnVestibuleEgg:
 OnGalleryEgg:
+	if ('phase)
+		end;
 	.@npc$ = instance_npcname("Vigia das Comportas#CisternaCtl");
-	.@left = mobcount('map$, .@npc$ + "::OnGalleryEgg");
+	.@left = callsub(L_OvosRestantes);
 	if (.@left > 0) {
 		mapannounce 'map$, "Ovos nas galerias restantes: " + .@left + ".", bc_map;
 		end;
 	}
-	if ('phase)
-		end;
 	'phase = 1;
 	monster 'map$,155,80,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
 	monster 'map$,156,77,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
 	monster 'map$,153,73,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
 	monster 'map$,150,70,"--ja--",31980,1,.@npc$ + "::OnArenaEgg";
 	monster 'map$,153,67,"--ja--",('hard ? 31984 : 31983),1,.@npc$ + "::OnBossDead";
+	'boss = $@mobid[0];
+	initnpctimer;
 	delwall 'gate$;
 	mapannounce 'map$, "Comporta aberta. O Golden Thief Bug despertou!", bc_map;
 	end;
 
+OnTimer20000:
+	stopnpctimer;
+	if ('phase != 1 || !unitexists('boss))
+		end;
+	getunitdata 'boss,.@boss;
+	.@bx = .@boss[UMOB_X];
+	.@by = .@boss[UMOB_Y];
+	setarray .@dx[0],1,0,-1,0,1,-1,-1,1;
+	setarray .@dy[0],0,1,0,-1,1,1,-1,-1;
+	.@start = rand(8);
+	.@event$ = strnpcinfo(3) + "::OnArenaEgg";
+	for (.@n = 0; .@n < 8 && .@spawned < 3; ++.@n) {
+		.@i = (.@start + .@n) % 8;
+		.@x = .@bx + .@dx[.@i];
+		.@y = .@by + .@dy[.@i];
+		if (!checkcell('map$,.@x,.@y,CELL_CHKPASS) || getareaunits(BL_MOB,'map$,.@x,.@y,.@x,.@y))
+			continue;
+		if (.@dx[.@i] && .@dy[.@i] && (!checkcell('map$,.@x,.@by,CELL_CHKPASS)
+				|| !checkcell('map$,.@bx,.@y,CELL_CHKPASS)))
+			continue;
+		monster 'map$,.@x,.@y,"--ja--",31980,1,.@event$;
+		++.@spawned;
+	}
+	if (.@spawned)
+		mapannounce 'map$, "O Golden Thief Bug pos mais ovos: " + .@spawned + ".", bc_map;
+	initnpctimer;
+	end;
+
 OnArenaEgg:
 	if ('phase == 1 && !mobcount('map$, instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnArenaEgg"))
-		mapannounce 'map$, "Ovos da arena destruidos. A reserva sera liberada na vitoria.", bc_map;
+		mapannounce 'map$, "A arena esta sem ovos. Derrote o chefe antes que ele ponha mais.", bc_map;
 	end;
 
 OnBossDead:
 	if ('phase != 1)
 		end;
 	'phase = 2;
+	stopnpctimer;
 	.@eggs$ = instance_npcname("Vigia das Comportas#CisternaCtl") + "::OnArenaEgg";
 	'bonus = !mobcount('map$, .@eggs$);
 	killmonster 'map$, .@eggs$;
@@ -149,8 +206,20 @@ OnBossDead:
 	end;
 
 OnInstanceDestroy:
+	stopnpctimer;
 	if (checkwall('gate$))
 		delwall 'gate$;
+	end;
+}
+
+prt_sewb2,181,114,4	script(DISABLED)	Passagem de Servico#CisternaGallery	4_M_03,{
+	if (!instance_id())
+		end;
+	mes "[Passagem de Servico]";
+	if (select("Voltar ao vigia:Seguir pelas galerias") != 1)
+		close;
+	close2;
+	warp 'map$,20,19;
 	end;
 }
 
@@ -158,13 +227,13 @@ prt_sewb2,155,65,4	script(DISABLED)	Suprimentos da Cisterna#CisternaChest	4_TREA
 	if (!instance_id() || 'phase != 2)
 		end;
 	mes "[Suprimentos da Cisterna]";
-	switch (select("Recolher suprimentos:Sair para Prontera:Voltar")) {
+	switch (select("Recolher suprimentos:Sair para o portao oeste:Voltar")) {
 	case 1:
 		callfunc "F_CisternaReward", 717, ('hard ? 30 : 20), 0;
 		close;
 	case 2:
 		close2;
-		warp "prontera",154,195;
+		warp "prt_fild05",352,205;
 		end;
 	}
 	close;

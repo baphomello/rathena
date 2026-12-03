@@ -11,8 +11,9 @@ Global entries. OpenKore gets their names and slots through the labcmd plugin.
 Files that are already identical are skipped, so a running client does not
 block a refresh.
 """
-import filecmp, os, re, shutil, subprocess
+import filecmp, json, os, re, shutil, subprocess
 import config, gear, zero_maps
+from client_text import PLUGIN as LAB_TEXT_PLUGIN
 from grf import Grf, build_grf
 from luadump import evaluate
 
@@ -186,7 +187,13 @@ def main():
     mirror(source, target)
     install(config.path("forwarder_dll"), target / "D3DX9_43.dll")
     install(config.path("autologin_dll"), target / "Plugins" / "autoLogin.dll")
-    write_if_changed(target / "plugins.json", b'{"plugins": ["Plugins/autoLogin.dll"]}\n')
+    registry = target / "plugins.json"
+    plugins = ["Plugins/autoLogin.dll"]
+    if (target / LAB_TEXT_PLUGIN).is_file() and registry.is_file() and LAB_TEXT_PLUGIN in json.loads(
+        registry.read_text(encoding="utf-8")
+    ).get("plugins", []):
+        plugins.append(LAB_TEXT_PLUGIN)
+    write_if_changed(registry, (json.dumps({"plugins": plugins}) + "\n").encode("utf-8"))
     write_if_changed(target / "Plugins" / "autoLogin.ini", autologin_ini(config.credentials()["accounts"]["wizard"]))
     own_system_en_folder(source, target)
     items = zero_items()

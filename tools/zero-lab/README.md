@@ -93,21 +93,27 @@ They read machine paths from a `lab` object in `local.json`:
 
 ### Cisterna das Comportas
 
-This original lab instance follows the Global memorial's documented flow:
-party registration, eggs that summon the boss, and a bonus chest for breaking
-the arena eggs before the boss dies. Normal and Hard use the same route. The
-egg count, their 3 HP, enemy stats, map layout and rewards are lab settings.
-[Global reference](https://ragnadex.com/en/memorial/prontera-culvert/).
+This original lab instance uses party registration, eggs that summon the
+boss, and a bonus chest for clearing the arena eggs before the boss dies.
+Normal and Hard use the same route. Egg HP, placement, spawn intervals, and
+rewards are lab settings. [Official Zero reference](https://roz.gnjoy.com/news/update/View.asp?curpage=1&seq=3).
 
 1. Form a party of one or more characters at Base Level 60 or above. The leader
-   speaks to **Mira da Cisterna** at `prontera (155, 195)`, picks **Normal** or
-   **Difícil**, and enters. Other members can enter through Mira.
-2. Destroy the five Thief Bug Eggs. Three Tunnel Thief Bugs and two Thief Bug
-   Sentries patrol the eastern galleries. The last egg opens the south gate
-   and summons the aggressive Sluice Golden Thief Bug about 30 cells farther in.
-3. Destroy the four arena eggs before killing the Golden Thief Bug to unlock
-   the bonus chest. The boss places telegraphed poison clouds. Hard doubles
-   the boss HP from 160,000 to 320,000 and casts poison more frequently.
+   leaves Prontera through the west gate and speaks to **Mira da Cisterna**
+   at `prt_fild05 (351, 205)`. The leader picks **Normal** or **Difícil**.
+   Other members can enter through Mira. Everyone arrives at `(20, 19)`.
+   The guard at `(21, 19)` reports progress, leads to the galleries, and
+   offers a return to Mira.
+2. Destroy the four Thief Bug Eggs in the entrance and speak to the guard
+   to open the service passage. The other 18 eggs have fixed positions in
+   the service corridor and flooded gallery. Three Tunnel Thief Bugs and
+   two Thief Bug Sentries patrol the route. The last egg opens the south
+   gate and spawns the aggressive Sluice Golden Thief Bug at `(153, 67)`.
+3. The fight starts with four arena eggs. The boss lays up to three more
+   every 20 seconds on free cells near its current position and places
+   telegraphed poison clouds. The arena must be clear of eggs when the boss
+   dies to unlock the bonus chest. Hard doubles boss HP from 160,000 to
+   320,000 and casts poison more frequently.
 4. Claim the supply chest once per character (20 Blue Gemstones in Normal,
    30 in Hard). The bonus chest gives 4 or 8 Seeds, respectively. Exit through
    the supply chest or the guard at the entrance. The leader can close a run
@@ -123,13 +129,16 @@ Gust is on cooldown. Water Ball uses the server's timing and can start
 while the Storm Gust field still deals damage. Both spells require enough
 Safety Wall coverage. The boss profile budgets 100 attack attempts per
 Safety Wall for the 330 Flee lab build.
-Running
-`zero_maps.py` prepares `prt_sewb2.fld2.gz` from rAthena's map cache so the bot
-and the server agree on water cells. The route uses a service corridor and
-the eastern flooded gallery of Prontera Culvert.
+Running `zero_maps.py` prepares the fields for `prt_fild05` and `prt_sewb2`
+from the server's map cache for OpenKore routing and water-cell checks.
 
 - Run them with plain `python`, not `python -I`: they import their sibling modules.
 - The client copy is muted only when the source client is.
+- With the isolated client closed, run `python tools/zero-lab/lab/client_text.py <client-copy>`
+  for larger small text. The installer uses the lab's x86 compiler, verifies
+  the client build, and adds two pixels to font requests between 10 and 16
+  pixels. Remove `Plugins/labText.dll` from `plugins.json` to restore the
+  default size on the next launch.
 - The copy binds Sit/Stand to Insert and lists `zero-lab.grf` first in its own
   `DATA.INI`, so the Mage and Wizard skill windows use the Zero layout.
 - The lab client's ROenglishRE patch reads items from `SystemEN\itemInfo.lua`,

@@ -96,11 +96,10 @@ def write_if_changed(path, data):
         path.write_bytes(data)
 
 
-def write_cistern_field():
+def write_server_field(name, cache):
     # The bundled OpenKore field can be a hard link. Replace the runtime copy.
-    name = "prt_sewb2"
     path = FIELDS / f"{name}.fld2.gz"
-    data = field(*cells_from_cache(zerolab.REPO / "db" / "map_cache.dat", name))
+    data = field(*cells_from_cache(cache, name))
     if not path.exists() or path.read_bytes() != data:
         staged = path.with_suffix(".gz.tmp")
         staged.write_bytes(data)
@@ -116,7 +115,8 @@ def main():
     for name, (width, height, types) in maps.items():
         write_if_changed(FIELDS / f"{name}.fld2.gz", field(width, height, types))
         print(f"{name}: {width}x{height}, {types.count(GAT_WATER)} water cells")
-    write_cistern_field()
+    write_server_field("prt_sewb2", zerolab.REPO / "db" / "map_cache.dat")
+    write_server_field("prt_fild05", zerolab.REPO / "db" / "re" / "map_cache.dat")
 
 
 if __name__ == "__main__":
