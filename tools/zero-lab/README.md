@@ -69,7 +69,8 @@ They read machine paths from a `lab` object in `local.json`:
 | Key | Value |
 |---|---|
 | `client_source` | kRO RE Ragexe 2026-02-19 client folder, read only |
-| `zero_global_grf` | Zero Global `data.grf`; only its skill tree layout is read |
+| `client_dir` | Optional isolated client copy on the same drive as `client_source`; defaults to `<runtime_dir>/client` |
+| `zero_global_grf` | Zero Global `data.grf`, used for map data, skill layouts and item assets |
 | `forwarder_dll` | Stalkore Forwarder built with the embedded SDK and the sdkNative adapter |
 | `autologin_dll`, `autologin_example` | stalkoreAutoLogin plugin and its example `.ini` |
 | `openkore_tree` | OpenKore checkout the bots run from |
@@ -82,14 +83,68 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/chars.py` | Creates ZeroGM and ZeroWizard, the OpenKore tables and the control folders |
 | `python tools/zero-lab/lab/chars.py --fresh-wizard 70 70` | Offline ZeroWizard at base/job 70/70 with every stat at 1, the status and skill points of those levels, and only Basic Skill 9 and Energy Coat |
 | `python tools/zero-lab/lab/zero_maps.py` | Builds the Zero memorial maps rAthena and the kRO client lack (`1@sewb2`, `1@ant01`) from the Zero client: server map cache and index, OpenKore fields in `<runtime_dir>/openkore/fields`. Run it before `client.py`, the bots and `zerolab.py up` |
-| `python tools/zero-lab/lab/client.py` | Builds or refreshes `<runtime_dir>/client` |
+| `python tools/zero-lab/lab/client.py` | Builds or refreshes the isolated client copy |
 | `python tools/zero-lab/lab/gear.py` | Gives an offline ZeroWizard a moderate Zero equipment set, equipped, with a few affixes and a Vitata Card |
 | `python tools/zero-lab/lab/session.py` | Starts the bot and the visible client, and leaves both running |
 | `python tools/zero-lab/lab/session.py --cistern` | Starts the visible Wizard with the Cisterna combat profile |
+| `python tools/zero-lab/lab/maya_session.py` | Opens the client and a small, colored OpenKore console side by side; leaves combat and movement paused |
+| `python tools/zero-lab/lab/maya_route.py` | Starts combat and walks a prepared Maya session from Prontera to the boss |
+| `python tools/zero-lab/lab/maya_finish.py` | While the fight is ongoing, waits for victory, claims the chest, and returns to the field |
+| `python tools/zero-lab/lab/test_maya_memorial.py` | Runs the Maya integration checks with the GM character; includes a full walking test |
+| `python tools/zero-lab/lab/test_maya_isolation.py` | Checks party isolation and reconnect using ZeroGM and an offline ZeroWizard |
+| `python tools/zero-lab/lab/test_maya_portals.py` | Checks the Maya-only OpenKore portal table overlay |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
 | `python tools/zero-lab/lab/arena_check.py gtb [--practice] [--hit 20] [--watch 30]` | The GM bot, ignored by monsters, enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss, `--watch` samples monsters and `@zarenainfo` |
 | `python tools/zero-lab/lab/sql.py "<statement>"` | Runs one SQL statement |
+
+### Ant Hell Memorial: Maya Hard
+
+The leader of a party, including a party of one, reserves the memorial with
+the association member at `prt_fild06 (37,197)`. Characters level 70 or
+higher enter through the portal near `(42,197)` and arrive at `1@ant01
+(35,263)`. Choose Hard inside. Five separate geyser events are triggered by
+approaching their centers; each counts once. Ten seconds after the fifth,
+one Maya appears near `(254,31)`. The boss drops a chest and a return guide.
+Each character can claim the lab chest once. Instances last one hour and time
+out after ten empty minutes; GM command `@mayareset` resets the caller's party.
+Base and job experience are disabled in this lab map to preserve test builds.
+
+This is a reconstruction, not an authoritative copy of Global. The trigger
+radius (12 cells), spawn point, boss HP (2,200,000), HIT (246), silence level
+and 20-second interval, Grand Cross of Darkness at level 5 every 30 seconds,
+and weakening every 45 seconds for 10 seconds with
+20% less physical attack are provisional. The lab initially places six each
+of Deniro, Vitata, Andre and Piere in six areas, without respawns. Aura
+selection, their stats, the chest contents (one Rough Oridecon, Crystal Blue
+and Elunium), and all reward probabilities are also lab choices. Normal is
+not implemented. Classic visual IDs are sent to the lab client while the
+server retains the Memorial monster IDs. The server assigns and sends green
+and blue aura effects, but their appearance on monsters in the lab client has
+not yet been confirmed against the videos. The [Maya Hard analysis and route
+map](docs/maya-hard-plan.md) record the video references and open questions.
+
+Grand Cross of Darkness uses a provisional 90% reduction against players on
+this instance's lab-only restricted zone. The unadjusted Renewal server dealt
+roughly 7,500 damage per hit to the test character; a reference video shows a
+level 70 Wizard taking hits around 648. Different gear and server mechanics
+make this an approximation, not a confirmed Global damage formula.
+
+The Maya profile keeps Magic Power and Energy Coat active, uses Heal from a
+Vitata Card below 95% HP, Quagmire 5 on Maya, Napalm Vulcan 5 on the smaller
+monsters, and Meteor Storm 10 on Maya, with Napalm Vulcan 5 during its cooldown.
+Green Potions remove Silence or Blind when either is active.
+The Maya launcher builds a per-run portal table from OpenKore's table, with
+the lab's field arrival cells and memorial entrance. It does not edit the
+OpenKore checkout or change the tables used by other lab bots.
+The Safety Wall profile uses `around`, guards Meteor Storm, and budgets 20
+observed attacks for this lab's 380 Flee build. This provisional estimate was
+chosen to make wall transitions easier to record and can be adjusted per boss.
+The map has no water cells. The console launcher
+installs the pinned `Win32::Console` module into `<runtime_dir>/dependencies`
+on its first use; its x86 Perl toolchain and internet access are needed then.
+The launcher checks that no other Ragnarok or XKore 1 session is running. The
+route is a separate command so recording can start before the run.
 
 ### Cisterna das Comportas
 

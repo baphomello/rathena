@@ -1,5 +1,6 @@
 package labcmd;
 use strict;
+use Encode qw(encode);
 use Plugins;
 use Globals;
 use Log;
@@ -7,14 +8,16 @@ use Commands;
 use Time::HiRes qw(time);
 
 my $dir = $ENV{LABCMD_DIR};
-Plugins::register('labcmd', 'lab command pump', sub {});
+my $log_hook;
+Plugins::register('labcmd', 'lab command pump', sub { Log::delHook($log_hook) if defined $log_hook });
 
-Log::addHook(sub {
+$log_hook = Log::addHook(sub {
 	my ($type, $domain, $level, $cv, $msg) = @_;
 	return unless defined $msg;
 	open(my $f, '>>', "$dir/lab.log") or return;
 	binmode($f);
-	printf $f "%.2f [%s]%s %s", time, ($domain // ''), (($type // '') =~ /^(warning|error)$/ ? "{$type}" : ''), $msg;
+	my $bytes = utf8::is_utf8($msg) ? encode('UTF-8', $msg) : $msg;
+	printf $f "%.2f [%s]%s %s", time, ($domain // ''), (($type // '') =~ /^(warning|error)$/ ? "{$type}" : ''), $bytes;
 	close $f;
 });
 

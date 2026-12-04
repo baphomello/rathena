@@ -27,3 +27,13 @@ Body:
     Sprite: GOLDEN_BUG
   - Mob: LAB_SLUICE_BUG_HARD
     Sprite: GOLDEN_BUG
+  - Mob: MD_MAYA
+    Sprite: MAYA
+  - Mob: MD_DENIRO
+    Sprite: DENIRO
+  - Mob: MD_VITATA
+    Sprite: VITATA
+  - Mob: MD_ANDRE
+    Sprite: ANDRE
+  - Mob: MD_PIERE
+    Sprite: PIERE

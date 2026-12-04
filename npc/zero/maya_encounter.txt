@@ -1,0 +1,129 @@
+// Ant Hell memorial encounter and completion.
+1@ant01,104,259,0	script	#MayaVent1	HIDDEN_WARP_NPC,12,12,{
+OnTouch:
+	if ('maya_phase != 1)
+		end;
+	getmapxy .@map$, .@x, .@y, BL_NPC;
+	switch (.@x) {
+	case 104: .@index = 0; break;
+	case 78:  .@index = 1; break;
+	case 180: .@index = 2; break;
+	case 263: .@index = 3; break;
+	case 239: .@index = 4; break;
+	default: end;
+	}
+	if ('maya_vent[.@index])
+		end;
+	'maya_vent[.@index] = 1;
+	++'maya_vents;
+	specialeffect EF_VENOMDUST;
+	mapannounce instance_mapname("1@ant01"), "Geysers sealed: " + 'maya_vents + "/5.", bc_map;
+	if ('maya_vents == 5)
+		donpcevent instance_npcname("#MayaControl") + "::OnGeysersDone";
+	end;
+}
+
+1@ant01,78,100,0	duplicate(#MayaVent1)	#MayaVent2	HIDDEN_WARP_NPC,12,12
+1@ant01,180,28,0	duplicate(#MayaVent1)	#MayaVent3	HIDDEN_WARP_NPC,12,12
+1@ant01,263,235,0	duplicate(#MayaVent1)	#MayaVent4	HIDDEN_WARP_NPC,12,12
+1@ant01,239,32,0	duplicate(#MayaVent1)	#MayaVent5	HIDDEN_WARP_NPC,12,12
+
+1@ant01,0,0,0	script	#MayaControl	HIDDEN_WARP_NPC,{
+OnInstanceInit:
+	setmapflag instance_mapname("1@ant01"), MF_NOBASEEXP;
+	setmapflag instance_mapname("1@ant01"), MF_NOJOBEXP;
+	setmapflag instance_mapname("1@ant01"), MF_RESTRICTED, 10;
+	end;
+OnPopulate:
+	if ('maya_populated)
+		end;
+	'maya_populated = 1;
+	.@map$ = instance_mapname("1@ant01");
+	setarray .@xs[0], 50, 100, 85, 177, 256, 250;
+	setarray .@ys[0], 260, 200, 102, 32, 230, 65;
+	for (.@area = 0; .@area < 6; ++.@area) {
+		for (.@kind = 0; .@kind < 4; ++.@kind) {
+			areamonster .@map$, .@xs[.@area] - 8, .@ys[.@area] - 8, .@xs[.@area] + 8, .@ys[.@area] + 8, "--ja--", 20077 + .@kind, 1;
+			if ($@mobid[0])
+				hateffect ((.@area + .@kind) % 2 ? HAT_EF_99LV_RANGER_GREEN : HAT_EF_99LV_ROYAL_GUARD_BLUE), true, $@mobid[0];
+		}
+	}
+	end;
+OnGeysersDone:
+	if ('maya_phase != 1 || 'maya_vents != 5)
+		end;
+	'maya_phase = 2;
+	initnpctimer;
+	end;
+OnTimer10000:
+	if ('maya_phase != 2)
+		end;
+	.@map$ = instance_mapname("1@ant01");
+	monster .@map$, 254, 31, "--ja--", 20076, 1, strnpcinfo(3) + "::OnBossDead";
+	'maya_boss = $@mobid[0];
+	'maya_phase = 3;
+	mapannounce .@map$, "Maya emerges from the depths of Ant Hell.", bc_map;
+	initnpctimer;
+	end;
+OnTimer45000:
+	if ('maya_phase != 3 || !unitexists('maya_boss)) {
+		stopnpctimer;
+		end;
+	}
+	sc_start SC_INCATKRATE, 10000, -20, 10000, SCSTART_NOAVOID, 'maya_boss;
+	mapannounce instance_mapname("1@ant01"), "Maya is weakened for about 10 seconds.", bc_map;
+	initnpctimer;
+	end;
+OnBossDead:
+	if ('maya_phase != 3)
+		end;
+	'maya_phase = 4;
+	stopnpctimer;
+	enablenpc instance_npcname("Treasure#Maya");
+	enablenpc instance_npcname("Return Guide#Maya");
+	mapannounce instance_mapname("1@ant01"), "Maya has been defeated. The treasure and return guide are ready.", bc_map;
+	end;
+OnInstanceDestroy:
+	stopnpctimer;
+	end;
+}
+
+1@ant01,255,36,3	script	Treasure#Maya	4_TREASURE_BOX,{
+	if ('maya_phase != 4)
+		end;
+	mes "[Ant Hell Treasure]";
+	.@claim$ = "'maya_reward_" + getcharid(0);
+	if (getd(.@claim$)) {
+		mes "You have already claimed your reward.";
+		close;
+	}
+	if (!checkweight(756, 1, 991, 1, 985, 1)) {
+		mes "Please make room in your inventory and return.";
+		close;
+	}
+	setd .@claim$, 1;
+	getitem 756, 1;
+	getitem 991, 1;
+	getitem 985, 1;
+	mes "You received the memorial's provisional lab reward.";
+	close;
+OnInstanceInit:
+	disablenpc instance_npcname("Treasure#Maya");
+	end;
+}
+
+1@ant01,257,38,4	script	Return Guide#Maya	4_M_03,{
+	if ('maya_phase != 4)
+		end;
+	mes "[Return Guide]";
+	mes "Would you like to leave Ant Hell?";
+	if (select("Stay:Leave") == 2) {
+		close2;
+		warp "prt_fild06", 43, 193;
+		end;
+	}
+	close;
+OnInstanceInit:
+	disablenpc instance_npcname("Return Guide#Maya");
+	end;
+}

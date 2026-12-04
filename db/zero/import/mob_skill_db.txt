@@ -1,5 +1,8 @@
 // Zero lab: the memorial bosses use the skills of the classic boss they are based on.
 // Mirrored into db/import/ by tools/zero-lab/zerolab.py.
+// Ant Hell Hard: the level and delay are provisional lab settings.
+20076,Memorial Maya@NPC_WIDESILENCE2,attack,757,5,10000,1000,20000,no,self,always,0,,,,,,,
+20076,Memorial Maya@NPC_GRANDDARKNESS,attack,339,5,10000,2000,30000,no,self,always,0,,,,,,,
 // Ancient Golden Thief Bug: Divine Pride's 3975 lists only Magnum Break, Mammonite
 // and Guided Attack, each at 5%.
 3975,Ancient Golden Thief Bug@SM_MAGNUM,attack,7,25,500,0,5000,no,self,always,0,,,,,,,

@@ -1,0 +1,174 @@
+// Zero lab: Ant Hell memorial. Values not verified on Global are lab defaults.
+prt_fild06,37,197,4	script	Memorial Association#Maya	4_M_03,{
+	mes "[Memorial Association Member]";
+	if (!getcharid(1)) {
+		mes "Please form a party before reserving Ant Hell.";
+		close;
+	}
+	if (BaseLevel < 70) {
+		mes "Ant Hell requires base level 70.";
+		close;
+	}
+	.@name$ = "Zero Lab: Ant Hell Memorial";
+	.@id = instance_id(IM_PARTY);
+	if (.@id) {
+		mes instance_live_info(ILI_NAME, .@id) == .@name$ ?
+			"Your memorial is ready. Use the dimensional portal to enter." :
+			"Your party already has another memorial reserved.";
+		close;
+	}
+	if (!is_party_leader()) {
+		mes "The party leader must reserve the memorial.";
+		close;
+	}
+	mes "Reserve Ant Hell for your party?";
+	if (select("Reserve:Cancel") != 1)
+		close;
+	.@id = instance_create(.@name$, IM_PARTY);
+	if (.@id <= 0) {
+		mes "The memorial could not be reserved.";
+		close;
+	}
+	mes "Your memorial is ready. Use the dimensional portal to enter.";
+	close;
+
+OnInit:
+	bindatcmd "mayareset", strnpcinfo(3) + "::OnReset", 99, 99;
+	bindatcmd "mayainfo", strnpcinfo(3) + "::OnInfo", 99, 99;
+	bindatcmd "mayacensus", strnpcinfo(3) + "::OnCensus", 99, 99;
+	bindatcmd "mayamap", strnpcinfo(3) + "::OnMapInfo", 99, 99;
+	bindatcmd "mayastats", strnpcinfo(3) + "::OnStats", 99, 99;
+	bindatcmd "mayaprobe", strnpcinfo(3) + "::OnProbe", 99, 99;
+	bindatcmd "mayaprobeend", strnpcinfo(3) + "::OnProbeEnd", 99, 99;
+	bindatcmd "mayaparty", strnpcinfo(3) + "::OnPartyInfo", 99, 99;
+	bindatcmd "mayacleanup", strnpcinfo(3) + "::OnPartyCleanup", 99, 99;
+	end;
+OnReset:
+	.@id = instance_id(IM_PARTY);
+	if (.@id && instance_live_info(ILI_NAME, .@id) == "Zero Lab: Ant Hell Memorial")
+		instance_destroy .@id;
+	end;
+OnInfo:
+	.@id = instance_id(IM_PARTY);
+	if (!.@id || instance_live_info(ILI_NAME, .@id) != "Zero Lab: Ant Hell Memorial") {
+		message strcharinfo(0), "No Ant Hell memorial for this party.";
+		end;
+	}
+	.@boss = getinstancevar('maya_boss, .@id);
+	message strcharinfo(0), "MAYA phase=" + getinstancevar('maya_phase, .@id) +
+		" vents=" + getinstancevar('maya_vents, .@id) + " boss=" + (unitexists(.@boss) ? 1 : 0);
+	end;
+OnCensus:
+	.@id = instance_id(IM_PARTY);
+	if (!.@id || instance_live_info(ILI_NAME, .@id) != "Zero Lab: Ant Hell Memorial")
+		end;
+	.@count = getmapunits(BL_MOB, instance_mapname("1@ant01", .@id), .@units);
+	for (.@i = 0; .@i < .@count; ++.@i) {
+		getunitdata .@units[.@i], .@mob;
+		switch (.@mob[UMOB_CLASS]) {
+		case 1105: ++.@types[0]; break;
+		case 1176: ++.@types[1]; break;
+		case 1095: ++.@types[2]; break;
+		case 1160: ++.@types[3]; break;
+		}
+		if (has_hateffect(HAT_EF_99LV_ROYAL_GUARD_BLUE, .@units[.@i])) ++.@blue;
+		if (has_hateffect(HAT_EF_99LV_RANGER_GREEN, .@units[.@i])) ++.@green;
+	}
+	message strcharinfo(0), "MAYA mobs=" + .@types[0] + "," + .@types[1] + "," + .@types[2] + "," + .@types[3] + " auras=" + .@blue + "," + .@green;
+	end;
+OnStats:
+	.@id = instance_id(IM_PARTY);
+	if (!.@id || instance_live_info(ILI_NAME, .@id) != "Zero Lab: Ant Hell Memorial")
+		end;
+	.@boss = getinstancevar('maya_boss, .@id);
+	if (!unitexists(.@boss))
+		end;
+	getunitdata .@boss, .@data;
+	message strcharinfo(0), "MAYA hp=" + .@data[UMOB_HP] + "/" + .@data[UMOB_MAXHP] + " hit=" + .@data[UMOB_HIT] + " view=" + .@data[UMOB_CLASS];
+	end;
+OnMapInfo:
+	.@id = instance_id(IM_PARTY);
+	if (!.@id || instance_live_info(ILI_NAME, .@id) != "Zero Lab: Ant Hell Memorial")
+		end;
+	.@map$ = instance_mapname("1@ant01", .@id);
+	message strcharinfo(0), "MAYA noexp=" + getmapflag(.@map$, MF_NOBASEEXP) + "," + getmapflag(.@map$, MF_NOJOBEXP);
+	end;
+OnProbe:
+	.@id = instance_id(IM_PARTY);
+	if (!.@id || instance_live_info(ILI_NAME, .@id) != "Zero Lab: Ant Hell Memorial")
+		end;
+	.@boss = getinstancevar('maya_boss, .@id);
+	if (!unitexists(.@boss))
+		end;
+	.@count = getmapunits(BL_MOB, instance_mapname("1@ant01", .@id), .@units);
+	for (.@i = 0; .@i < .@count; ++.@i)
+		if (.@units[.@i] != .@boss)
+			unitkill .@units[.@i];
+	bonus_script "{ bonus bMaxHP,100000; }", 120, 8;
+	percentheal 100, 100;
+	sc_start4 SC_KYRIE, 120000, 10, 1000000, 1000, 0, 10000, SCSTART_NOAVOID | SCSTART_LOADED;
+	message strcharinfo(0), "MAYA probe ready";
+	end;
+OnProbeEnd:
+	sc_end SC_KYRIE;
+	end;
+OnPartyInfo:
+	.@party = atoi(.@atcmd_parameters$[0]);
+	.@count = instance_list("1@ant01", IM_PARTY);
+	for (.@i = 0; .@i < .@count; ++.@i) {
+		.@id = .@instance_list[.@i];
+		if (instance_live_info(ILI_OWNER, .@id) == .@party && instance_live_info(ILI_NAME, .@id) == "Zero Lab: Ant Hell Memorial") {
+			message strcharinfo(0), "MAYA party=" + .@party + " instance=" + .@id + " phase=" + getinstancevar('maya_phase, .@id) + " vents=" + getinstancevar('maya_vents, .@id);
+			end;
+		}
+	}
+	message strcharinfo(0), "MAYA party=" + .@party + " instance=0 phase=0 vents=0";
+	end;
+OnPartyCleanup:
+	.@party = atoi(.@atcmd_parameters$[0]);
+	.@count = instance_list("1@ant01", IM_PARTY);
+	for (.@i = 0; .@i < .@count; ++.@i) {
+		.@id = .@instance_list[.@i];
+		if (instance_live_info(ILI_OWNER, .@id) == .@party && instance_live_info(ILI_NAME, .@id) == "Zero Lab: Ant Hell Memorial")
+			instance_destroy .@id;
+	}
+	message strcharinfo(0), "MAYA cleanup complete for party=" + .@party;
+	end;
+}
+
+prt_fild06,42,197,0	script	#MayaPortal	WARPNPC,1,1,{
+OnTouch:
+	if (!getcharid(1) || !instance_id(IM_PARTY)) {
+		dispbottom "Ask the Memorial Association to reserve Ant Hell first.";
+		end;
+	}
+	if (instance_live_info(ILI_NAME, instance_id(IM_PARTY)) != "Zero Lab: Ant Hell Memorial")
+		end;
+	if (instance_enter("Zero Lab: Ant Hell Memorial") != IE_OK)
+		dispbottom "The memorial is not ready yet.";
+	end;
+}
+
+1@ant01,35,263,0	script	#MayaMode	HIDDEN_WARP_NPC,2,2,{
+OnTouch:
+	if ('maya_phase)
+		end;
+	mes "[Ant Hell]";
+	mes "Hard difficulty makes the monsters stronger.";
+	if (select("Normal Difficulty:Hard Difficulty") != 2) {
+		mes "Only Hard is available in this lab memorial.";
+		close;
+	}
+	'maya_phase = 1;
+	donpcevent instance_npcname("#MayaControl") + "::OnPopulate";
+	mes "Hard difficulty active.";
+	dispbottom "Ant Hell memorial time limit: 60 minutes from reservation.";
+	close;
+}
+
+1@ant01,39,261,4	script	Ant Hell Sign#Maya	4_BOARD3,{
+	mes "[Ant Hell Memorial]";
+	mes "Calm the five geysers to awaken Maya.";
+	mes "This lab memorial expires 60 minutes after reservation.";
+	close;
+}

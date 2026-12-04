@@ -1,0 +1,4 @@
+// Provisional calibration for the Ant Hell lab instance (restricted zone 10).
+// The level 70 reference Wizard takes roughly 648 per hit in the video;
+// the unmodified Renewal server produced about 7,500 on the test character.
+NPC_GRANDDARKNESS,BL_MOB,16384,-90,0,0,0

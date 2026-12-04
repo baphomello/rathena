@@ -1,4 +1,4 @@
-"""Hidden OpenKore bots for the Zero lab, driven through files.
+"""OpenKore bots for the Zero lab, driven through files.
 
 Each bot runs from <runtime_dir>/runs/<tag>-<who> with a copy of the account's
 control folder, the labcmd plugin (cmd.txt in, lab.log out) and the
@@ -6,6 +6,7 @@ Smarter Safety Wall plugin. Monster control keeps lab bosses from making it
 teleport.
 tree_plugins copies plugins from the OpenKore tree (eventMacro), and files
 replaces files inside the run folder ({"control/mon_control.txt": source}).
+The optional visible console uses the lab's locally installed x86 console module.
 """
 import os, pathlib, re, shutil, subprocess, time
 import config
@@ -18,7 +19,7 @@ LAB_BOSSES = (1086, 1087, 1147, 1054, 1439, 1194)
 
 
 class Bot:
-    def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None):
+    def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None, visible=False):
         perl, tree = config.path("perl_root"), config.path("openkore_tree")
         plugin_repo = config.path("plugin_repo")
         for name in (f"{SAFETY_WALL}.pl", f"{SAFETY_WALL}.example.txt"):
@@ -46,21 +47,30 @@ class Bot:
         (control / "sys.txt").write_text("loadPlugins 1\nlocale en\n", encoding="utf8")
         (control / "mon_control.txt").write_text("".join(f"{m} -1 0 0\n" for m in LAB_BOSSES), encoding="utf8")
         for target, source in (files or {}).items():
-            shutil.copy(source, root / target)
+            destination = root / target
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(source, destination)
         env = os.environ.copy()
         env["PATH"] = os.pathsep.join([str(perl / "perl" / "bin"), str(perl / "c" / "bin"), env["PATH"]])
         env["LABCMD_DIR"] = str(root)
         env["LABCMD_ITEM_NAMES"] = str(config.ITEM_NAMES)
-        env["PERL5LIB"] = str(HELPERS)
+        perl_lib = config.RUNTIME / "dependencies" / "perl5" / "lib" / "perl5" / "MSWin32-x86-multi-thread"
+        env["PERL5LIB"] = os.pathsep.join((str(HELPERS), str(perl_lib))) if visible else str(HELPERS)
         fields = config.OPENKORE / "fields"
         if not fields.is_dir():
             raise RuntimeError(f"{fields} is missing; run zero_maps.py first")
+        run_tables = f"{root / 'tables'};" if (root / 'tables').is_dir() else ""
         args = [str(perl / "perl" / "bin" / "perl.exe"), "openkore.pl", f"--control={control};{tree / 'control'}",
-                f"--plugins={root / 'plugins'}", f"--tables={config.OPENKORE / 'tables'};tables", f"--fields={fields}",
-                f"--logs={root / 'logs'}", "--interface=LabNull"]
-        self.out = (root / "stdout.log").open("wb")
-        self.proc = subprocess.Popen(args, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=self.out,
-                                     stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+                f"--plugins={root / 'plugins'}", f"--tables={run_tables}{config.OPENKORE / 'tables'};tables", f"--fields={fields}",
+                f"--logs={root / 'logs'}", "--interface=Console" if visible else "--interface=LabNull"]
+        self.out = None
+        if visible:
+            self.proc = subprocess.Popen(args, cwd=tree, env=env,
+                                         creationflags=subprocess.CREATE_NEW_CONSOLE | subprocess.CREATE_NEW_PROCESS_GROUP)
+        else:
+            self.out = (root / "stdout.log").open("wb")
+            self.proc = subprocess.Popen(args, cwd=tree, env=env, stdin=subprocess.DEVNULL, stdout=self.out,
+                                         stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
         self.log = root / "lab.log"
 
     def text(self):
@@ -102,10 +112,12 @@ class Bot:
         if self.proc.poll() is None:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.proc.pid)], capture_output=True,
                            creationflags=NO_WINDOW)
-        self.out.close()
+        if self.out:
+            self.out.close()
 
     def warnings(self):
-        output = (self.root / "stdout.log").read_bytes().decode("utf8", "replace")
+        source = self.root / ("stdout.log" if self.out else "lab.log")
+        output = source.read_bytes().decode("utf8", "replace") if source.exists() else ""
         return [line for line in output.splitlines()
                 if re.search(r"uninitialized|isn.t numeric|Can.t locate|syntax error| at \S+ line \d+", line)
                 and "Wide character" not in line]

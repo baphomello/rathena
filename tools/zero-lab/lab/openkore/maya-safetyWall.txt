@@ -1,0 +1,13 @@
+pattern around
+distance 9
+level 10
+guard WZ_METEOR
+
+# The lab server sends the classic view ID to the client.
+# Provisional budget for the lab's 380 Flee Wizard and Maya's 246 HIT.
+monster 1147 {
+	hits 20
+}
+monster 20076 {
+	hits 20
+}

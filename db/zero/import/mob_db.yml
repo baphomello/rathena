@@ -55,6 +55,111 @@ Body:
     Modes:
       Aggressive: true
       Mvp: true
+  # Memorial insect HP and the remaining Hard combat values are provisional.
+  - Id: 20077
+    AegisName: MD_DENIRO
+    Name: Deniro
+    Level: 70
+    Hp: 5000
+    Attack: 340
+    Defense: 52
+    MagicDefense: 16
+    Str: 32
+    Agi: 40
+    Vit: 32
+    Dex: 45
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 180
+    AttackDelay: 1000
+    AttackMotion: 600
+    DamageMotion: 480
+    Ai: 21
+    Modes:
+      Aggressive: true
+  - Id: 20078
+    AegisName: MD_VITATA
+    Name: Vitata
+    Level: 70
+    Hp: 5000
+    Attack: 360
+    Defense: 44
+    MagicDefense: 12
+    Str: 34
+    Agi: 42
+    Vit: 30
+    Dex: 45
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 180
+    AttackDelay: 1000
+    AttackMotion: 600
+    DamageMotion: 480
+    Ai: 21
+    Modes:
+      Aggressive: true
+  - Id: 20079
+    AegisName: MD_ANDRE
+    Name: Andre
+    Level: 71
+    Hp: 5000
+    Attack: 350
+    Defense: 55
+    MagicDefense: 16
+    Str: 34
+    Agi: 40
+    Vit: 32
+    Dex: 45
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 180
+    AttackDelay: 1000
+    AttackMotion: 600
+    DamageMotion: 480
+    Ai: 21
+    Modes:
+      Aggressive: true
+  - Id: 20080
+    AegisName: MD_PIERE
+    Name: Piere
+    Level: 70
+    Hp: 500
+    Attack: 300
+    Defense: 57
+    MagicDefense: 16
+    Str: 30
+    Agi: 40
+    Vit: 30
+    Dex: 45
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Small
+    Race: Insect
+    Element: Earth
+    ElementLevel: 1
+    WalkSpeed: 180
+    AttackDelay: 1000
+    AttackMotion: 600
+    DamageMotion: 480
+    Ai: 21
+    Modes:
+      Aggressive: true
   - Id: 3901
     AegisName: MD_FALLEN_ORK_HERO
     Name: Fallen Orc Hero
@@ -92,6 +197,42 @@ Body:
   - Id: 1147
     AegisName: MAYA
     Hp: 35851640
+  # Ant Hell memorial reference; combat stats and Hard scaling are provisional.
+  - Id: 20076
+    AegisName: MD_MAYA
+    Name: Maya
+    Level: 70
+    Hp: 2200000
+    BaseExp: 165000
+    JobExp: 120000
+    MvpExp: 82500
+    Attack: 3000
+    Attack2: 1970
+    Defense: 183
+    MagicDefense: 50
+    Str: 88
+    Agi: 72
+    Vit: 76
+    Int: 102
+    Dex: 26
+    Luk: 76
+    AttackRange: 1
+    SkillRange: 10
+    ChaseRange: 12
+    Size: Large
+    Race: Insect
+    Element: Earth
+    ElementLevel: 4
+    WalkSpeed: 100
+    AttackDelay: 864
+    AttackMotion: 1000
+    ClientAttackMotion: 624
+    DamageMotion: 480
+    Ai: 21
+    Class: Boss
+    Modes:
+      Aggressive: true
+      Mvp: true
   - Id: 3972
     AegisName: MD_ACTIVE_THIEF_BUG
     Name: Sewer Giant Thief Bug

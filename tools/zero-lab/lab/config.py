@@ -7,7 +7,7 @@ import zerolab
 MARIADB_BIN, RUNTIME = zerolab.load_local_config()
 _LAB = json.loads(zerolab.LOCAL_CONFIG.read_text(encoding="utf-8")).get("lab", {})
 
-CLIENT = RUNTIME / "client"
+CLIENT = pathlib.Path(_LAB.get("client_dir", RUNTIME / "client"))
 RUNS = RUNTIME / "runs"
 OPENKORE = RUNTIME / "openkore"
 AUTOLOGIN_LOG = CLIENT / "Plugins" / "autoLogin.log"
