@@ -93,6 +93,7 @@ They read machine paths from a `lab` object in `local.json`:
 | `python tools/zero-lab/lab/test_maya_memorial.py` | Runs the Maya integration checks with the GM character; includes a full walking test |
 | `python tools/zero-lab/lab/test_maya_isolation.py` | Checks party isolation and reconnect using ZeroGM and an offline ZeroWizard |
 | `python tools/zero-lab/lab/test_maya_portals.py` | Checks the Maya-only OpenKore portal table overlay |
+| `python tools/zero-lab/lab/probe_safety_wall_step.py` | Checks an interrupted wall step, protected arrival, and automatic attack in a hidden local arena |
 | `python tools/zero-lab/lab/reconnect.py` | Kicks ZeroWizard with the GM bot and waits for AutoLogin to return |
 | `python tools/zero-lab/lab/arenas.py` | Level cap, skills, items and `@zarena` checks with both characters |
 | `python tools/zero-lab/lab/arena_check.py gtb [--practice] [--hit 20] [--watch 30]` | The GM bot, ignored by monsters, enters one arena without touching ZeroWizard; `--hit` prints its damage on the boss, `--watch` samples monsters and `@zarenainfo` |
@@ -145,6 +146,15 @@ installs the pinned `Win32::Console` module into `<runtime_dir>/dependencies`
 on its first use; its x86 Perl toolchain and internet access are needed then.
 The launcher checks that no other Ragnarok or XKore 1 session is running. The
 route is a separate command so recording can start before the run.
+
+The Safety Wall step probe requires both lab characters to be offline and the
+Wizard to have Heal and Blue Gemstones. It uses a private practice arena,
+starts an engagement, injects attack observations to age a wall, and sends
+Heal immediately after the server acknowledges the next step. The movement
+interruption, recovery, and subsequent automatic attack use the live server;
+arrival is determined from OpenKore's movement state. Character position,
+HP, SP, and gemstone quantities are restored afterwards. Pass
+`--compare REV` to compare the current checkout with an earlier plugin commit.
 
 ### Cisterna das Comportas
 

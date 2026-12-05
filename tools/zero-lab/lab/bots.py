@@ -7,6 +7,7 @@ teleport.
 tree_plugins copies plugins from the OpenKore tree (eventMacro), and files
 replaces files inside the run folder ({"control/mon_control.txt": source}).
 The optional visible console uses the lab's locally installed x86 console module.
+plugin_repo can select a specific Smarter Safety Wall checkout for comparisons.
 """
 import os, pathlib, re, shutil, subprocess, time
 import config
@@ -19,9 +20,9 @@ LAB_BOSSES = (1086, 1087, 1147, 1054, 1439, 1194)
 
 
 class Bot:
-    def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None, visible=False):
+    def __init__(self, who, tag, extra_cfg="", tree_plugins=(), files=None, visible=False, plugin_repo=None):
         perl, tree = config.path("perl_root"), config.path("openkore_tree")
-        plugin_repo = config.path("plugin_repo")
+        plugin_repo = pathlib.Path(plugin_repo) if plugin_repo else config.path("plugin_repo")
         for name in (f"{SAFETY_WALL}.pl", f"{SAFETY_WALL}.example.txt"):
             if not (plugin_repo / name).is_file():
                 raise RuntimeError(f"Smarter Safety Wall checkout is missing {plugin_repo / name}")
